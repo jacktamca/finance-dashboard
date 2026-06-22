@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--navy:#1F3B5C;--blue:#2E75B6;--green:#2E7D32;--red:#C00000;--gold:#BF9000;--bg:#0f1626;--card:#172033;--mut:#9fb0c8;--line:#26324a;}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:#e8eef7}
+header{padding:20px 16px 8px}h1{margin:0;font-size:22px;letter-spacing:.3px}.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 12px 40px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .lbl{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:24px;font-weight:700;margin-top:6px}
+.green{color:#54d18c}.red{color:#ff8585}.gold{color:#ffd66b}.navy{color:#cfe0f5}
+.sec{margin-top:20px}.sec h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px 2px}
+.two{grid-template-columns:1fr}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.chartbox{position:relative;height:260px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#22304a;color:var(--mut)}
+footer{color:var(--mut);font-size:11px;text-align:center;margin-top:24px;line-height:1.5}
+.hidden{display:none}
+#loginScreen{padding-top:18vh;text-align:center}
+#loginBtn{padding:14px 28px;font-size:16px;cursor:pointer;border:none;background:var(--blue);color:#fff;border-radius:10px}
+#loginBtn:disabled{opacity:.6;cursor:default}
+#signOutLink{float:right;color:var(--mut);font-size:12px;text-decoration:none}
+</style></head><body>
+
+<div id="loginScreen" class="wrap">
+  <h1>Financial Dashboard</h1>
+  <p class="sub">Private dashboard — sign in to view.</p>
+  <button id="loginBtn">Email me a sign-in link</button>
+  <p class="sub" id="loginMsg" style="margin-top:16px"></p>
+</div>
+
+<div id="dashScreen" class="hidden">
+  <header class="wrap"><a href="#" id="signOutLink">Sign out</a><h1>Financial Dashboard</h1><div class="sub" id="sub"></div></header>
+  <div class="wrap">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="sec"><h2>Net worth trend</h2><div class="card"><div class="chartbox"><canvas id="nwChart"></canvas></div></div></div>
+    <div class="sec grid two">
+      <div><h2>Monthly cashflow</h2><div class="card"><div class="chartbox"><canvas id="cfChart"></canvas></div></div></div>
+      <div><h2>Portfolio by asset class</h2><div class="card"><div class="chartbox"><canvas id="acChart"></canvas></div></div></div>
+    </div>
+    <div class="sec grid two">
+      <div><h2>Portfolio by account</h2><div class="card"><table id="acctTbl"></table></div></div>
+      <div><h2>Liquid &amp; credit cards</h2><div class="card"><table id="liqTbl"></table></div></div>
+    </div>
+    <footer>Live from Supabase &middot; signed in as jacktamca@gmail.com</footer>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://altyxumwjuyjbzknxozr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NsaQgYX8CWBufc7EH3IyVA_HEQ7LtjK";
+const OWNER_EMAIL = "jacktamca@gmail.com";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginScreen = document.getElementById("loginScreen");
+const dashScreen = document.getElementById("dashScreen");
+const loginMsg = document.getElementById("loginMsg");
+const loginBtn = document.getElementById("loginBtn");
+
+loginBtn.addEventListener("click", async () => {
+  loginBtn.disabled = true;
+  loginMsg.textContent = "Sending...";
+  const redirectTo = window.location.origin + window.location.pathname + window.location.search;
+  const { error } = await sb.auth.signInWithOtp({ email: OWNER_EMAIL, options: { emailRedirectTo: redirectTo } });
+  loginBtn.disabled = false;
+  loginMsg.textContent = error ? ("Error: " + error.message) : ("Check " + OWNER_EMAIL + " and open the link on this device.");
+});
+
+document.getElementById("signOutLink").addEventListener("click", async (e) => {
+  e.preventDefault();
+  await sb.auth.signOut();
+  loginScreen.classList.remove("hidden");
+  dashScreen.classList.add("hidden");
+});
+
+sb.auth.onAuthStateChange((_event, session) => {
+  if (session) showDashboard();
+});
+
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) showDashboard();
+})();
+
+async function showDashboard() {
+  loginScreen.classList.add("hidden");
+  dashScreen.classList.remove("hidden");
+  const [acc, nwR, cfR, holdR] = await Promise.all([
+    sb.from("accounts").select("*"),
+    sb.from("net_worth_monthly").select("*").order("month"),
+    sb.from("cashflow_monthly").select("*").order("month"),
+    sb.from("holdings").select("*"),
+  ]);
+  render({ accounts: acc.data || [], nw: nwR.data || [], cf: cfR.data || [], holdings: holdR.data || [] });
+}
+
+function render(DATA) {
+  const cad = n => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n || 0);
+  const nw = DATA.nw, cf = DATA.cf, H = DATA.holdings, A = DATA.accounts;
+  const last = nw[nw.length - 1] || {};
+  const portfolio = H.filter(h => h.bucket === "Portfolio").reduce((s, h) => s + +h.market_value_cad, 0);
+  const ccRepay = -A.filter(a => a.bucket === "CC").reduce((s, a) => s + +a.closing_cad, 0);
+  document.getElementById("sub").textContent = "As of " + (A[0] ? A[0].as_of : "") + " · live snapshot";
+  const kpis = [["Net Liquid", cad(last.net_liquid_cad), "green"], ["Total Wealth", cad(last.total_wealth_cad), "navy"], ["Portfolio", cad(portfolio), "navy"], ["Cards to Repay", cad(ccRepay), "red"]];
+  document.getElementById("kpis").innerHTML = kpis.map(k => '<div class="card kpi"><div class="lbl">' + k[0] + '</div><div class="val ' + k[2] + '">' + k[1] + "</div></div>").join("");
+  const mlabel = m => new Date(m).toLocaleDateString("en-CA", { month: "short", year: "2-digit" });
+  Chart.defaults.color = "#9fb0c8"; Chart.defaults.borderColor = "#26324a"; Chart.defaults.font.family = "-apple-system,Segoe UI,Roboto,Arial";
+  new Chart(document.getElementById("nwChart"), { data: { labels: nw.map(r => mlabel(r.month)), datasets: [{ type: "line", label: "Net Liquid", data: nw.map(r => r.net_liquid_cad), borderColor: "#54d18c", backgroundColor: "rgba(84,209,140,.12)", fill: true, tension: .3, yAxisID: "y" }, { type: "line", label: "Total Wealth", data: nw.map(r => r.total_wealth_cad), borderColor: "#7ab6ff", backgroundColor: "transparent", spanGaps: true, tension: .3, pointRadius: 5, yAxisID: "y1" }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { position: "left", ticks: { callback: v => "$" + (v / 1000) + "k" } }, y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => "$" + (v / 1000) + "k" } } } } });
+  new Chart(document.getElementById("cfChart"), { type: "bar", data: { labels: cf.map(r => mlabel(r.month)), datasets: [{ label: "Income", data: cf.map(r => r.income_cad), backgroundColor: "#54d18c" }, { label: "Expense", data: cf.map(r => r.expense_cad), backgroundColor: "#ff8585" }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { ticks: { callback: v => "$" + (v / 1000) + "k" } } } } });
+  const byAC = {}; H.filter(h => h.bucket === "Portfolio").forEach(h => byAC[h.asset_class] = (byAC[h.asset_class] || 0) + +h.market_value_cad);
+  const acEntries = Object.entries(byAC).sort((a, b) => b[1] - a[1]);
+  new Chart(document.getElementById("acChart"), { type: "doughnut", data: { labels: acEntries.map(e => e[0]), datasets: [{ data: acEntries.map(e => e[1]), backgroundColor: ["#2E75B6", "#54d18c", "#ffd66b", "#ff8585", "#a78bfa", "#f59e0b", "#22d3ee", "#94a3b8", "#fb7185"] }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } } } } });
+  const byAcct = {}; H.filter(h => h.bucket === "Portfolio").forEach(h => byAcct[h.account] = (byAcct[h.account] || 0) + +h.market_value_cad);
+  const acctRows = Object.entries(byAcct).sort((a, b) => b[1] - a[1]);
+  document.getElementById("acctTbl").innerHTML = '<tr><th>Account</th><th class="r">Value</th><th class="r">%</th></tr>' + acctRows.map(e => "<tr><td>" + e[0] + '</td><td class="r">' + cad(e[1]) + '</td><td class="r">' + (100 * e[1] / portfolio).toFixed(1) + "%</td></tr>").join("") + '<tr><td><b>Total</b></td><td class="r"><b>' + cad(portfolio) + '</b></td><td class="r">100%</td></tr>';
+  const liq = A.filter(a => a.bucket === "Liquid" && +a.closing_cad !== 0).sort((a, b) => b.closing_cad - a.closing_cad);
+  const cc = A.filter(a => a.bucket === "CC" && +a.closing_cad !== 0).sort((a, b) => a.closing_cad - b.closing_cad);
+  document.getElementById("liqTbl").innerHTML = '<tr><th>Account</th><th class="r">Balance</th></tr>' + liq.map(a => "<tr><td>" + a.name + '</td><td class="r green">' + cad(a.closing_cad) + "</td></tr>").join("") + cc.map(a => "<tr><td>" + a.name + ' <span class="pill">card</span></td><td class="r red">' + cad(a.closing_cad) + "</td></tr>").join("");
+}
+</script>
+</body></html>
