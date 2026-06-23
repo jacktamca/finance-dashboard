@@ -1,32 +1,106 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finance Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <style>
-:root{--navy:#1F3B5C;--blue:#2E75B6;--green:#2E7D32;--red:#C00000;--gold:#BF9000;--bg:#0f1626;--card:#172033;--mut:#9fb0c8;--line:#26324a;}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:#e8eef7}
-header{padding:20px 16px 8px}h1{margin:0;font-size:22px;letter-spacing:.3px}.sub{color:var(--mut);font-size:13px;margin-top:2px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 12px 40px}
+:root{color-scheme:light;--navy:#1F3B5C;--blue:#2E75B6;--green:#1f7a43;--red:#c0392b;--amber:#9a7a10;--gold:#9a7a10;--bg:#f4f6fb;--card:#fff;--mut:#5b6b86;--line:#e3e8f0;--ink:#1f2a44}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+header{padding:18px 0 4px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+h1{margin:0;font-size:20px;color:var(--navy)}
+.sub{color:var(--mut);font-size:12px;margin-top:2px}
+.chip{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:999px;flex-shrink:0;margin-top:2px}
 .grid{display:grid;gap:12px}
 .kpis{grid-template-columns:repeat(2,1fr)}
-@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.kpi .lbl{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-.kpi .val{font-size:24px;font-weight:700;margin-top:6px}
-.green{color:#54d18c}.red{color:#ff8585}.gold{color:#ffd66b}.navy{color:#cfe0f5}
-.sec{margin-top:20px}.sec h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px 2px}
-.two{grid-template-columns:1fr}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
-.chartbox{position:relative;height:260px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
-th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
-.pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#22304a;color:var(--mut)}
-footer{color:var(--mut);font-size:11px;text-align:center;margin-top:24px;line-height:1.5}
+@media(min-width:600px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(6,1fr)}}
+.kpis4{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.kpis4{grid-template-columns:repeat(4,1fr)}}
+.two{grid-template-columns:1fr}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(31,42,68,.04)}
+.kpi .lbl{color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:22px;font-weight:800;margin-top:4px}
+.kpi .hint{font-size:10.5px;color:var(--mut);margin-top:3px}
+.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.amber{color:var(--amber)}.navy{color:var(--navy)}.blue{color:var(--blue)}.mut{color:var(--mut)}
+.sec{margin-top:20px}
+.sec h2{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px 2px;font-weight:700}
+.chartbox{position:relative;height:240px}
+.chartbox-sm{position:relative;height:230px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700;font-size:11px;text-transform:uppercase}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+.pill{font-size:10px;padding:1px 7px;border-radius:999px;background:#eef1f7;color:var(--mut)}
+.pill-g{background:#e6f5ec;color:var(--green)}.pill-r{background:#fde8e6;color:var(--red)}.pill-a{background:#fbf3d9;color:var(--amber)}
+/* tabs */
+.tabs{display:flex;gap:6px;margin:14px 0 2px}
+.tab{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;color:var(--mut);font-family:inherit}
+.tab:hover{border-color:var(--blue);color:var(--blue)}
+.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.tabpane{display:none}.tabpane.active{display:block}
+/* period buttons */
+.periods{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.pbtn{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer;color:var(--mut);font-family:inherit}
+.pbtn:hover{border-color:var(--blue);color:var(--blue)}
+.pbtn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.pbtn.qbtn{background:#eef3fb;border-color:#c8d8ee;color:var(--navy)}
+.pbtn.qbtn.active{background:var(--navy);color:#fff}
+/* forecast */
+.fhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fprog{font-size:12px;color:var(--mut)}
+.fprog b{color:var(--ink)}
+.fkpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:640px){.fkpis{grid-template-columns:repeat(4,1fr)}}
+.fkpi{background:var(--bg);border-radius:10px;padding:10px 12px}
+.fkpi .fl{font-size:10px;color:var(--mut);text-transform:uppercase;font-weight:700;letter-spacing:.3px}
+.fkpi .fv{font-size:18px;font-weight:800;margin-top:3px}
+.fkpi .fsub{font-size:10.5px;color:var(--mut);margin-top:2px}
+.netstrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--bg);border-radius:10px;padding:9px 13px;margin-bottom:14px;font-size:12.5px}
+.netstrip .ns{font-weight:700}
+.grphead{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--navy);margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.grphead .gt{font-size:10.5px;font-weight:700;color:var(--mut);text-transform:none;letter-spacing:0}
+.grphead:first-child{margin-top:2px}
+.brow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.blab{font-size:12px;width:150px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blab .bsub{font-size:10px;color:var(--mut)}
+.btrack{flex:1;background:#eef1f7;border-radius:5px;height:16px;position:relative;overflow:visible;min-width:60px}
+.bfill{position:absolute;top:0;left:0;height:100%;border-radius:5px 0 0 5px}
+.btarget{position:absolute;top:-2px;height:20px;width:2px;background:#33475f;border-radius:2px}
+.bpace{position:absolute;top:1px;height:14px;width:0;border-left:2px dotted #8aa0bd}
+.bvals{width:118px;flex-shrink:0;text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums}
+.bvals .bv1{font-weight:700}
+.bvals .bv2{color:var(--mut)}
+.brem{width:74px;flex-shrink:0;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:10.5px;color:var(--mut);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+.adhoc-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.adhoc-row .blab{width:170px}
+/* upcoming / bills */
+.bill-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;gap:8px}
+.bill-row:last-child{border-bottom:none}
+.bill-date{color:var(--mut);font-size:11px;width:48px;flex-shrink:0}
+.bill-desc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* misc */
+.linkbtn{background:none;border:none;color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;padding:6px 0 0;font-family:inherit}
+.linkbtn:hover{text-decoration:underline}
+.sortable th{cursor:pointer;user-select:none}
+.sortable th:hover{color:var(--blue)}
+.sortable th .ar{font-size:9px;opacity:.6}
+#loading{text-align:center;padding:60px 20px;color:var(--mut);font-size:14px}
+#main{display:none}
+footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding-bottom:32px}
+.note{font-size:11px;color:var(--mut);margin:2px 0 0}
 .hidden{display:none}
 #loginScreen{padding-top:18vh;text-align:center}
-#loginBtn{padding:14px 28px;font-size:16px;cursor:pointer;border:none;background:var(--blue);color:#fff;border-radius:10px}
+#loginBtn{padding:14px 28px;font-size:15px;cursor:pointer;border:none;background:var(--blue);color:#fff;border-radius:10px;font-family:inherit;font-weight:700}
 #loginBtn:disabled{opacity:.6;cursor:default}
-#signOutLink{float:right;color:var(--mut);font-size:12px;text-decoration:none}
+#signOutLink{color:var(--mut);font-size:12px;text-decoration:none;flex-shrink:0;align-self:center}
 </style></head><body>
 
 <div id="loginScreen" class="wrap">
@@ -37,92 +111,557 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:24px;line-he
 </div>
 
 <div id="dashScreen" class="hidden">
-  <header class="wrap"><a href="#" id="signOutLink">Sign out</a><h1>Financial Dashboard</h1><div class="sub" id="sub"></div></header>
-  <div class="wrap">
-    <div class="grid kpis" id="kpis"></div>
-    <div class="sec"><h2>Net worth trend</h2><div class="card"><div class="chartbox"><canvas id="nwChart"></canvas></div></div></div>
-    <div class="sec grid two">
-      <div><h2>Monthly cashflow</h2><div class="card"><div class="chartbox"><canvas id="cfChart"></canvas></div></div></div>
-      <div><h2>Portfolio by asset class</h2><div class="card"><div class="chartbox"><canvas id="acChart"></canvas></div></div></div>
+<header class="wrap">
+  <div class="hrow">
+    <div><h1>Financial Dashboard</h1><div class="sub" id="sub">Loading…</div></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="chip" id="srcChip" style="background:#eef1f7;color:var(--mut)">⟳</span>
+      <a href="#" id="signOutLink">Sign out</a>
     </div>
-    <div class="sec grid two">
-      <div><h2>Portfolio by account</h2><div class="card"><table id="acctTbl"></table></div></div>
-      <div><h2>Liquid &amp; credit cards</h2><div class="card"><table id="liqTbl"></table></div></div>
-    </div>
-    <footer>Live from Supabase &middot; signed in as jacktamca@gmail.com</footer>
   </div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="spend">Spending &amp; Liquid</button>
+    <button class="tab" data-tab="port">Portfolio</button>
+  </div>
+</header>
+<div class="wrap">
+  <div id="loading">Fetching data…</div>
+  <div id="main">
+
+    <!-- ════════ TAB 1: SPENDING & LIQUID ════════ -->
+    <div class="tabpane active" id="tab-spend">
+      <div class="sec"><div class="grid kpis" id="kpis"></div></div>
+
+      <div class="sec">
+        <h2>This Month — <span id="fcastLabel" style="color:var(--ink)"></span></h2>
+        <div class="card">
+          <div class="fhead">
+            <div class="fprog" id="fprog"></div>
+          </div>
+          <div class="fkpis" id="fcastKPIs"></div>
+          <div class="netstrip" id="netstrip"></div>
+          <div id="fcastBars"></div>
+          <div class="legend">
+            <span><span class="dot" style="background:#1f7a43"></span>under expected</span>
+            <span><span class="dot" style="background:#9a7a10"></span>near (&gt;90%)</span>
+            <span><span class="dot" style="background:#c0392b"></span>over</span>
+            <span><span class="dot" style="background:#33475f"></span>expected (target)</span>
+            <span><span class="dot" style="background:#8aa0bd"></span>today's pace</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec grid two">
+        <div><h2>Net Liquid Trend</h2><div class="card"><div class="chartbox"><canvas id="nwChart"></canvas></div></div></div>
+        <div><h2>Monthly Cashflow</h2><div class="card"><div class="chartbox"><canvas id="cfChart"></canvas></div></div></div>
+      </div>
+
+      <div class="sec">
+        <h2>Period Drill-down</h2>
+        <div class="card">
+          <div class="periods" id="periodBtns"></div>
+          <div id="drillTitle" style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--ink)"></div>
+          <div class="chartbox-sm"><canvas id="drillChart"></canvas></div>
+          <button class="linkbtn" id="drillToggle">Show all categories ▾</button>
+          <div id="drillTableWrap" style="display:none;margin-top:8px"><table class="sortable" id="drillTable"></table></div>
+        </div>
+      </div>
+
+      <div class="sec grid two">
+        <div><h2>Upcoming Bills (next 30 days)</h2><div class="card" id="upcoming"></div></div>
+        <div><h2>Receivables &amp; Payables</h2><div class="card"><table id="arapTbl"></table></div></div>
+      </div>
+
+      <div class="sec"><h2>Liquid Accounts &amp; Credit Cards</h2><div class="card"><table id="liqTbl"></table></div></div>
+    </div>
+
+    <!-- ════════ TAB 2: PORTFOLIO ════════ -->
+    <div class="tabpane" id="tab-port">
+      <div class="sec"><div class="grid kpis4" id="pkpis"></div></div>
+      <p class="note wrap" style="padding:0 2px;margin-top:-4px">Long-term wealth — not spendable. Values reflect the latest synced holdings prices.</p>
+
+      <div class="sec"><h2>Wealth Trend (Net Liquid vs Total Wealth)</h2><div class="card"><div class="chartbox"><canvas id="twChart"></canvas></div></div></div>
+
+      <div class="sec grid two">
+        <div><h2>By Asset Class</h2><div class="card"><div class="chartbox"><canvas id="acChart"></canvas></div></div></div>
+        <div><h2>By Geography</h2><div class="card"><div class="chartbox"><canvas id="geoChart"></canvas></div></div></div>
+      </div>
+
+      <div class="sec grid two">
+        <div><h2>By Account</h2><div class="card"><table id="acctTbl"></table></div></div>
+        <div><h2>Asset Class Breakdown</h2><div class="card"><table id="acTbl"></table></div></div>
+      </div>
+
+      <div class="sec">
+        <h2>Holdings Detail</h2>
+        <div class="card"><table class="sortable" id="hldTbl"></table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<footer id="footer"></footer>
 </div>
 
 <script>
-const SUPABASE_URL = "https://altyxumwjuyjbzknxozr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_NsaQgYX8CWBufc7EH3IyVA_HEQ7LtjK";
-const OWNER_EMAIL = "jacktamca@gmail.com";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* ══════════════════════ Auth (Supabase magic link) ══════════════════════ */
+const SUPABASE_URL='https://altyxumwjuyjbzknxozr.supabase.co';
+const SUPABASE_KEY='sb_publishable_NsaQgYX8CWBufc7EH3IyVA_HEQ7LtjK';
+const OWNER_EMAIL='jacktamca@gmail.com';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const loginScreen = document.getElementById("loginScreen");
-const dashScreen = document.getElementById("dashScreen");
-const loginMsg = document.getElementById("loginMsg");
-const loginBtn = document.getElementById("loginBtn");
+const loginScreen=document.getElementById('loginScreen');
+const dashScreen=document.getElementById('dashScreen');
+const loginMsg=document.getElementById('loginMsg');
+const loginBtn=document.getElementById('loginBtn');
 
-loginBtn.addEventListener("click", async () => {
-  loginBtn.disabled = true;
-  loginMsg.textContent = "Sending...";
-  const redirectTo = window.location.origin + window.location.pathname + window.location.search;
-  const { error } = await sb.auth.signInWithOtp({ email: OWNER_EMAIL, options: { emailRedirectTo: redirectTo } });
-  loginBtn.disabled = false;
-  loginMsg.textContent = error ? ("Error: " + error.message) : ("Check " + OWNER_EMAIL + " and open the link on this device.");
+loginBtn.addEventListener('click',async()=>{
+  loginBtn.disabled=true;loginMsg.textContent='Sending…';
+  const redirectTo=window.location.origin+window.location.pathname+window.location.search;
+  const{error}=await sb.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:redirectTo}});
+  loginBtn.disabled=false;
+  loginMsg.textContent=error?('Error: '+error.message):('Check '+OWNER_EMAIL+' and open the link on this device.');
 });
-
-document.getElementById("signOutLink").addEventListener("click", async (e) => {
+document.getElementById('signOutLink').addEventListener('click',async(e)=>{
   e.preventDefault();
   await sb.auth.signOut();
-  loginScreen.classList.remove("hidden");
-  dashScreen.classList.add("hidden");
+  loginScreen.classList.remove('hidden');
+  dashScreen.classList.add('hidden');
 });
+sb.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard();});
+(async()=>{const{data:{session}}=await sb.auth.getSession();if(session)showDashboard();})();
 
-sb.auth.onAuthStateChange((_event, session) => {
-  if (session) showDashboard();
-});
+function showDashboard(){
+  loginScreen.classList.add('hidden');
+  dashScreen.classList.remove('hidden');
+  loadAll();
+}
 
-(async () => {
-  const { data: { session } } = await sb.auth.getSession();
-  if (session) showDashboard();
-})();
+/* ══════════════════════ Config / helpers ══════════════════════ */
+const PAL=['#2E75B6','#34a865','#e0b000','#e07a6a','#8b6fc6','#e08a2e','#3bb3c4','#9aa7bd','#d05a78','#5c8a3c','#c47a2a','#6a8ec4'];
+/* Categories whose Grand Category is treated as lumpy / one-off (no monthly forecast) */
+const ADHOC_GRAND=new Set(['Ad-hoc Expenses','Shopping']);
+const cad=n=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0}).format(n||0);
+const mlbl=m=>new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short',year:'2-digit'});
+const fmtd=dt=>dt.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+Chart.defaults.color='#5b6b86';Chart.defaults.borderColor='#e3e8f0';Chart.defaults.font.family='-apple-system,Segoe UI,Roboto,Arial';
 
-async function showDashboard() {
-  loginScreen.classList.add("hidden");
-  dashScreen.classList.remove("hidden");
-  const [acc, nwR, cfR, holdR] = await Promise.all([
-    sb.from("accounts").select("*"),
-    sb.from("net_worth_monthly").select("*").order("month"),
-    sb.from("cashflow_monthly").select("*").order("month"),
-    sb.from("holdings").select("*"),
+let charts={};
+let D={accounts:[],nw:[],cf:[],cbc:[],rec:[],arap:[],holdings:[],asOf:null};
+let period=localStorage.getItem('fp')||null;
+let portInit=false, drillOpen=false, drillSort={key:'amount',dir:-1}, hldSort={key:'market_value_cad',dir:-1};
+/* Grand-category lookup, built from whatever cashflow_by_category rows come back live */
+const CAT_GC={};
+
+/* ══════════════════════ Live fetch via Supabase (authenticated, RLS-gated) ══════════════════════ */
+async function loadREST(){
+  const[accounts,nw,cf,cbc,rec,arap,hld]=await Promise.all([
+    sb.from('accounts').select('name,bucket,closing_cad,as_of').order('bucket').order('closing_cad',{ascending:false}),
+    sb.from('net_worth_monthly').select('month,net_liquid_cad,portfolio_cad,total_wealth_cad').order('month'),
+    sb.from('cashflow_monthly').select('month,income_cad,expense_cad,net_cad').order('month'),
+    sb.from('cashflow_by_category').select('month,grand_category,category,amount_cad').order('month').order('amount_cad',{ascending:false}),
+    sb.from('recurrents').select('description,frequency,day_of_month,month_of_year,category,currency,amount_cad,last_paid').order('frequency').order('day_of_month'),
+    sb.from('ar_ap').select('name,amount_cad,type'),
+    sb.from('holdings').select('account,ticker,name,asset_class,geography,market_value_cad,bucket'),
   ]);
-  render({ accounts: acc.data || [], nw: nwR.data || [], cf: cfR.data || [], holdings: holdR.data || [] });
+  const tagged=[['accounts',accounts],['net_worth_monthly',nw],['cashflow_monthly',cf],['cashflow_by_category',cbc],['recurrents',rec],['ar_ap',arap],['holdings',hld]];
+  const failed=tagged.find(([,r])=>r.error);
+  if(failed)throw new Error(failed[0]+': '+failed[1].error.message);
+  const accD=accounts.data||[],nwD=nw.data||[],cfD=cf.data||[],cbcD=cbc.data||[],recD=rec.data||[],arapD=arap.data||[],hldD=hld.data||[];
+  cbcD.forEach(r=>{if(!(r.category in CAT_GC))CAT_GC[r.category]=r.grand_category;});
+  const asOf=accD.reduce((m,a)=>a.as_of&&(!m||a.as_of>m)?a.as_of:m,null);
+  return{accounts:accD,nw:nwD,cf:cfD,cbc:cbcD,rec:recD,arap:arapD,holdings:hldD,asOf};
 }
 
-function render(DATA) {
-  const cad = n => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n || 0);
-  const nw = DATA.nw, cf = DATA.cf, H = DATA.holdings, A = DATA.accounts;
-  const last = nw[nw.length - 1] || {};
-  const portfolio = H.filter(h => h.bucket === "Portfolio").reduce((s, h) => s + +h.market_value_cad, 0);
-  const ccRepay = -A.filter(a => a.bucket === "CC").reduce((s, a) => s + +a.closing_cad, 0);
-  document.getElementById("sub").textContent = "As of " + (A[0] ? A[0].as_of : "") + " · live snapshot";
-  const kpis = [["Net Liquid", cad(last.net_liquid_cad), "green"], ["Total Wealth", cad(last.total_wealth_cad), "navy"], ["Portfolio", cad(portfolio), "navy"], ["Cards to Repay", cad(ccRepay), "red"]];
-  document.getElementById("kpis").innerHTML = kpis.map(k => '<div class="card kpi"><div class="lbl">' + k[0] + '</div><div class="val ' + k[2] + '">' + k[1] + "</div></div>").join("");
-  const mlabel = m => new Date(m).toLocaleDateString("en-CA", { month: "short", year: "2-digit" });
-  Chart.defaults.color = "#9fb0c8"; Chart.defaults.borderColor = "#26324a"; Chart.defaults.font.family = "-apple-system,Segoe UI,Roboto,Arial";
-  new Chart(document.getElementById("nwChart"), { data: { labels: nw.map(r => mlabel(r.month)), datasets: [{ type: "line", label: "Net Liquid", data: nw.map(r => r.net_liquid_cad), borderColor: "#54d18c", backgroundColor: "rgba(84,209,140,.12)", fill: true, tension: .3, yAxisID: "y" }, { type: "line", label: "Total Wealth", data: nw.map(r => r.total_wealth_cad), borderColor: "#7ab6ff", backgroundColor: "transparent", spanGaps: true, tension: .3, pointRadius: 5, yAxisID: "y1" }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { position: "left", ticks: { callback: v => "$" + (v / 1000) + "k" } }, y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => "$" + (v / 1000) + "k" } } } } });
-  new Chart(document.getElementById("cfChart"), { type: "bar", data: { labels: cf.map(r => mlabel(r.month)), datasets: [{ label: "Income", data: cf.map(r => r.income_cad), backgroundColor: "#54d18c" }, { label: "Expense", data: cf.map(r => r.expense_cad), backgroundColor: "#ff8585" }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { ticks: { callback: v => "$" + (v / 1000) + "k" } } } } });
-  const byAC = {}; H.filter(h => h.bucket === "Portfolio").forEach(h => byAC[h.asset_class] = (byAC[h.asset_class] || 0) + +h.market_value_cad);
-  const acEntries = Object.entries(byAC).sort((a, b) => b[1] - a[1]);
-  new Chart(document.getElementById("acChart"), { type: "doughnut", data: { labels: acEntries.map(e => e[0]), datasets: [{ data: acEntries.map(e => e[1]), backgroundColor: ["#2E75B6", "#54d18c", "#ffd66b", "#ff8585", "#a78bfa", "#f59e0b", "#22d3ee", "#94a3b8", "#fb7185"] }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } } } } });
-  const byAcct = {}; H.filter(h => h.bucket === "Portfolio").forEach(h => byAcct[h.account] = (byAcct[h.account] || 0) + +h.market_value_cad);
-  const acctRows = Object.entries(byAcct).sort((a, b) => b[1] - a[1]);
-  document.getElementById("acctTbl").innerHTML = '<tr><th>Account</th><th class="r">Value</th><th class="r">%</th></tr>' + acctRows.map(e => "<tr><td>" + e[0] + '</td><td class="r">' + cad(e[1]) + '</td><td class="r">' + (100 * e[1] / portfolio).toFixed(1) + "%</td></tr>").join("") + '<tr><td><b>Total</b></td><td class="r"><b>' + cad(portfolio) + '</b></td><td class="r">100%</td></tr>';
-  const liq = A.filter(a => a.bucket === "Liquid" && +a.closing_cad !== 0).sort((a, b) => b.closing_cad - a.closing_cad);
-  const cc = A.filter(a => a.bucket === "CC" && +a.closing_cad !== 0).sort((a, b) => a.closing_cad - b.closing_cad);
-  document.getElementById("liqTbl").innerHTML = '<tr><th>Account</th><th class="r">Balance</th></tr>' + liq.map(a => "<tr><td>" + a.name + '</td><td class="r green">' + cad(a.closing_cad) + "</td></tr>").join("") + cc.map(a => "<tr><td>" + a.name + ' <span class="pill">card</span></td><td class="r red">' + cad(a.closing_cad) + "</td></tr>").join("");
+/* ══════════════════════ Bootstrap ══════════════════════ */
+async function loadAll(){
+  document.getElementById('loading').style.display='block';
+  document.getElementById('loading').textContent='Fetching data…';
+  document.getElementById('main').style.display='none';
+  try{
+    D=await loadREST();
+  }catch(e){
+    document.getElementById('loading').innerHTML='Couldn\'t load data: '+e.message+'<br><button class="linkbtn" onclick="loadAll()" style="margin-top:8px">Retry</button>';
+    return;
+  }
+  if(!period&&D.nw.length)period=D.nw[D.nw.length-1].month;
+  const chip=document.getElementById('srcChip');
+  chip.textContent='🟢 Live';chip.style.background='#e6f5ec';chip.style.color='var(--green)';
+  render();
 }
+
+/* ══════════════════════ Month / pace helpers ══════════════════════ */
+function curMonthStr(){return D.nw.length?D.nw[D.nw.length-1].month:'2026-06-01';}
+function monthMeta(){
+  const cm=curMonthStr();const d=new Date(cm+'T12:00:00');
+  const y=d.getFullYear(),m=d.getMonth();
+  const dim=new Date(y,m+1,0).getDate();
+  const today=new Date();
+  let elapsed;
+  if(today.getFullYear()===y&&today.getMonth()===m)elapsed=today.getDate();
+  else if(today>new Date(y,m+1,0))elapsed=dim;else elapsed=0;
+  return{cm,y,m,monNum:m+1,dim,elapsed,frac:Math.min(1,Math.max(0,elapsed/dim))};
+}
+function gcOf(cat){return CAT_GC[cat]||(D.cbc.find(r=>r.category===cat)||{}).grand_category||'Other';}
+
+/* ══════════════════════ Forecast engine ══════════════════════
+   Two kinds of "expected":
+   • Fixed bills  – from the recurrents register (monthly amount + any yearly
+                    item whose month_of_year == current month).
+   • Variable     – habitual categories (present ≥3 of last 5 months, not a
+                    lumpy Grand Category): expected = trailing 3-month average.
+   • Ad-hoc       – everything else with spend this month: actual only, no target.
+*/
+function computeForecast(){
+  const mm=monthMeta();
+  const months=[...new Set(D.cbc.map(r=>r.month))].sort();
+  const completed=months.filter(m=>m!==mm.cm);
+  const last5=completed.slice(-5), last3=completed.slice(-3);
+
+  const happ={};
+  D.cbc.filter(r=>r.month===mm.cm).forEach(r=>{happ[r.category]=(happ[r.category]||0)+ +r.amount_cad;});
+
+  const fixedExp={}; const fixedCats=new Set();
+  D.rec.forEach(r=>{
+    fixedCats.add(r.category);
+    if(r.frequency==='Monthly')fixedExp[r.category]=(fixedExp[r.category]||0)+ +r.amount_cad;
+    else if(r.frequency==='Yearly'&&+r.month_of_year===mm.monNum)fixedExp[r.category]=(fixedExp[r.category]||0)+ +r.amount_cad;
+  });
+
+  const presence=c=>last5.filter(m=>D.cbc.some(r=>r.month===m&&r.category===c)).length;
+  const avg3=c=>{if(!last3.length)return 0;let s=0;last3.forEach(m=>{D.cbc.filter(r=>r.month===m&&r.category===c).forEach(r=>s+=+r.amount_cad);});return s/last3.length;};
+
+  const allCats=[...new Set([...D.cbc.map(r=>r.category),...fixedCats])];
+  const fixed=[],variable=[],adhoc=[];
+  allCats.forEach(c=>{
+    const h=+(happ[c]||0);
+    if(fixedCats.has(c)){
+      const e=+(fixedExp[c]||0);
+      fixed.push({cat:c,exp:e,hap:h});
+    }else if(ADHOC_GRAND.has(gcOf(c))){
+      if(h>0.5)adhoc.push({cat:c,exp:0,hap:h});
+    }else if(presence(c)>=3){
+      const e=Math.max(0,avg3(c));
+      if(e>0.5||h>0.5)variable.push({cat:c,exp:e,hap:h});
+    }else if(h>0.5){
+      adhoc.push({cat:c,exp:0,hap:h});
+    }
+  });
+  fixed.sort((a,b)=>b.exp-a.exp);
+  variable.sort((a,b)=>b.exp-a.exp);
+  adhoc.sort((a,b)=>b.hap-a.hap);
+
+  const sum=(arr,k)=>arr.reduce((s,x)=>s+x[k],0);
+  const regExp=sum(fixed,'exp')+sum(variable,'exp');
+  const regHap=sum(fixed,'hap')+sum(variable,'hap');
+  const adhocHap=sum(adhoc,'hap');
+  const spentTotal=regHap+adhocHap;
+  const remaining=[...fixed,...variable].reduce((s,x)=>s+Math.max(0,x.exp-x.hap),0);
+  const projReg=[...fixed,...variable].reduce((s,x)=>s+Math.max(x.exp,x.hap),0);
+  const projSpend=projReg+adhocHap;
+
+  const incActual=(D.cf.find(r=>r.month===mm.cm)||{}).income_cad||0;
+  let incAvg=0,n=0;last3.forEach(m=>{const r=D.cf.find(x=>x.month===m);if(r){incAvg+=+r.income_cad;n++;}});
+  incAvg=n?incAvg/n:0;
+  const projInc=Math.max(incAvg,+incActual);
+
+  return{mm,fixed,variable,adhoc,regExp,regHap,adhocHap,spentTotal,remaining,projSpend,projInc,
+         projNet:projInc-projSpend,incActual:+incActual};
+}
+
+/* ══════════════════════ Render orchestrator ══════════════════════ */
+function render(){
+  const asOf=D.asOf?new Date(D.asOf+'T12:00:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'})
+                   :new Date(curMonthStr()+'T12:00:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
+  document.getElementById('sub').textContent=`Data as of ${asOf}`;
+  document.getElementById('footer').textContent=`Finance Dashboard · synced ${asOf} · Excel is the source of truth`;
+  document.getElementById('loading').style.display='none';
+  document.getElementById('main').style.display='block';
+  renderKPIs();
+  renderForecast();
+  renderNWChart();renderCFChart();
+  renderPeriodBtns();renderDrillDown();
+  renderUpcoming();renderARAP();renderLiquidCC();
+  if(portInit)renderPortfolio();
+}
+
+/* ── Tab 1: liquid KPIs ── */
+function renderKPIs(){
+  const liqGross=D.accounts.filter(a=>a.bucket==='Liquid').reduce((s,a)=>s+ +a.closing_cad,0);
+  const tfsa=D.accounts.filter(a=>a.bucket==='Liquid'&&/TFSA/i.test(a.name)).reduce((s,a)=>s+ +a.closing_cad,0);
+  const cc=-D.accounts.filter(a=>a.bucket==='CC').reduce((s,a)=>s+ +a.closing_cad,0);
+  const spendable=liqGross-tfsa-cc;
+  const recv=D.arap.filter(a=>a.type==='receivable'&& +a.amount_cad>0).reduce((s,a)=>s+ +a.amount_cad,0);
+  const f=computeForecast();
+  document.getElementById('kpis').innerHTML=[
+    ['Spendable',cad(spendable),spendable>=0?'navy':'red','after cards · excl. TFSA'],
+    ['Liquid Assets',cad(liqGross),'green','cash, bank, TFSA'],
+    ['Cards to Repay',cad(cc),'red','credit-card balances'],
+    ['Receivable',recv>0?cad(recv):'—',recv>0?'blue':'mut','owed to you'],
+    ['Spent (MTD)',cad(f.spentTotal),'ink',`of ~${cad(f.regExp)} regular`],
+    ['Proj. Net',cad(f.projNet),f.projNet>=0?'green':'red','income − spend, month-end'],
+  ].map(([l,v,c,h])=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val ${c}">${v}</div><div class="hint">${h}</div></div>`).join('');
+}
+
+/* ── Tab 1: This-month forecast ── */
+function renderForecast(){
+  const f=computeForecast();const mm=f.mm;
+  document.getElementById('fcastLabel').textContent=new Date(mm.cm+'T12:00:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
+  const pct=Math.round(mm.frac*100);
+  document.getElementById('fprog').innerHTML=`Day <b>${mm.elapsed}</b> of <b>${mm.dim}</b> · <b>${pct}%</b> through the month`;
+
+  document.getElementById('fcastKPIs').innerHTML=`
+    <div class="fkpi"><div class="fl">Expected (regular)</div><div class="fv navy">${cad(f.regExp)}</div><div class="fsub">fixed bills + habitual spend</div></div>
+    <div class="fkpi"><div class="fl">Spent so far</div><div class="fv ink">${cad(f.spentTotal)}</div><div class="fsub">${cad(f.regHap)} regular · ${cad(f.adhocHap)} one-off</div></div>
+    <div class="fkpi"><div class="fl">Likely still to spend</div><div class="fv ${f.remaining>50?'amber':'green'}">${cad(f.remaining)}</div><div class="fsub">remaining on regular items</div></div>
+    <div class="fkpi"><div class="fl">Projected month-end</div><div class="fv navy">${cad(f.projSpend)}</div><div class="fsub">spend at this rate</div></div>`;
+
+  document.getElementById('netstrip').innerHTML=
+    `<span>Projected: <span class="ns green">${cad(f.projInc)}</span> income</span>`+
+    `<span>−</span><span><span class="ns navy">${cad(f.projSpend)}</span> spend</span>`+
+    `<span>=</span><span><span class="ns ${f.projNet>=0?'green':'red'}">${cad(f.projNet)}</span> net</span>`+
+    `<span class="mut" style="margin-left:auto">${f.projNet>=0?'on track for a surplus':'spending above income this month'}</span>`;
+
+  let html='';
+  html+=barGroup('Fixed bills',f.fixed,mm,false);
+  html+=barGroup('Variable spending',f.variable,mm,true);
+  if(f.adhoc.length)html+=adhocGroup('Ad-hoc / one-off this month',f.adhoc);
+  document.getElementById('fcastBars').innerHTML=html;
+}
+function barGroup(title,rows,mm,pace){
+  if(!rows.length)return'';
+  const tot=rows.reduce((s,x)=>s+x.exp,0);
+  const max=Math.max(...rows.map(r=>Math.max(r.exp,r.hap)),1);
+  let h=`<div class="grphead">${title} <span class="gt">expected ${cad(tot)}</span></div>`;
+  rows.forEach(r=>{
+    const exp=r.exp,hap=r.hap;
+    const over=hap>exp*1.001, near=!over&&exp>0&&hap>=exp*0.9;
+    const col=exp<=0?'#9aa7bd':over?'#c0392b':near?'#9a7a10':'#1f7a43';
+    const fillW=Math.min(100,(hap/max)*100);
+    const expW=Math.min(100,(exp/max)*100);
+    const paceW=pace&&exp>0?Math.min(100,(exp*mm.frac/max)*100):null;
+    const rem=Math.max(0,exp-hap);
+    const remTxt=exp<=0?'':over?`<span class="red">+${cad(hap-exp)}</span>`:`${cad(rem)} left`;
+    h+=`<div class="brow">
+      <div class="blab" title="${r.cat}">${r.cat}</div>
+      <div class="btrack">
+        <div class="bfill" style="width:${fillW}%;background:${col};opacity:.85"></div>
+        ${exp>0?`<div class="btarget" style="left:${expW}%"></div>`:''}
+        ${paceW!=null?`<div class="bpace" style="left:${paceW}%"></div>`:''}
+      </div>
+      <div class="bvals"><span class="bv1" style="color:${col}">${cad(hap)}</span> <span class="bv2">/ ${exp>0?cad(exp):'—'}</span></div>
+      <div class="brem">${remTxt}</div>
+    </div>`;
+  });
+  return h;
+}
+function adhocGroup(title,rows){
+  const tot=rows.reduce((s,x)=>s+x.hap,0);
+  const max=Math.max(...rows.map(r=>r.hap),1);
+  let h=`<div class="grphead">${title} <span class="gt">spent ${cad(tot)} · not in the regular forecast</span></div>`;
+  rows.forEach(r=>{
+    h+=`<div class="adhoc-row">
+      <div class="blab" title="${r.cat}">${r.cat}</div>
+      <div class="btrack"><div class="bfill" style="width:${(r.hap/max)*100}%;background:#8b6fc6;opacity:.8"></div></div>
+      <div class="bvals"><span class="bv1" style="color:#6a4fb0">${cad(r.hap)}</span></div>
+      <div class="brem"><span class="pill">one-off</span></div>
+    </div>`;
+  });
+  return h;
+}
+
+/* ── Tab 1: charts ── */
+function renderNWChart(){
+  const nw=D.nw;
+  if(charts.nw)charts.nw.destroy();
+  charts.nw=new Chart(document.getElementById('nwChart'),{
+    data:{labels:nw.map(r=>mlbl(r.month)),datasets:[
+      {type:'line',label:'Net Liquid',data:nw.map(r=>+r.net_liquid_cad),borderColor:'#1f7a43',backgroundColor:'rgba(31,122,67,.10)',fill:true,tension:.3,pointRadius:3},
+    ]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+}
+function renderCFChart(){
+  const cf=D.cf;
+  if(charts.cf)charts.cf.destroy();
+  charts.cf=new Chart(document.getElementById('cfChart'),{
+    type:'bar',data:{labels:cf.map(r=>mlbl(r.month)),datasets:[
+      {label:'Income',data:cf.map(r=>+r.income_cad),backgroundColor:'#34a865'},
+      {label:'Expense',data:cf.map(r=>+r.expense_cad),backgroundColor:'#e07a6a'}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+}
+
+/* ── Tab 1: drill-down ── */
+function periodMonths(){
+  const all=D.nw.map(r=>r.month);
+  if(!period)return all.slice(-1);
+  if(period==='YTD')return all;
+  if(period.includes('-Q')){const qn=+period.split('-Q')[1];const qms={1:[1,2,3],2:[4,5,6],3:[7,8,9],4:[10,11,12]}[qn];return all.filter(m=>qms.includes(new Date(m+'T12:00:00').getMonth()+1));}
+  return[period];
+}
+function periodLabel(){
+  if(!period)return'';
+  if(period==='YTD')return'Year to Date';
+  if(period.includes('-Q'))return period.replace('-',' ');
+  return new Date(period+'T12:00:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
+}
+function renderPeriodBtns(){
+  const all=D.nw.map(r=>r.month);
+  const qSet=new Set();all.forEach(m=>{const dt=new Date(m+'T12:00:00');qSet.add(`${dt.getFullYear()}-Q${Math.ceil((dt.getMonth()+1)/3)}`);});
+  let h='';
+  all.forEach(m=>{const l=new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short'});h+=`<button class="pbtn${period===m?' active':''}" data-p="${m}">${l}</button>`;});
+  [...qSet].forEach(qk=>{h+=`<button class="pbtn qbtn${period===qk?' active':''}" data-p="${qk}">${qk.replace('-',' ')}</button>`;});
+  h+=`<button class="pbtn qbtn${period==='YTD'?' active':''}" data-p="YTD">YTD</button>`;
+  const el=document.getElementById('periodBtns');el.innerHTML=h;
+  el.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{
+    period=b.dataset.p;localStorage.setItem('fp',period);
+    el.querySelectorAll('.pbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    renderDrillDown();
+  }));
+}
+function drillCats(){
+  const pm=periodMonths();const cats={};
+  D.cbc.filter(r=>pm.includes(r.month)&& +r.amount_cad>0).forEach(r=>{cats[r.category]=(cats[r.category]||0)+ +r.amount_cad;});
+  return Object.entries(cats).map(([category,amount])=>({category,grand:gcOf(category),amount})).sort((a,b)=>b.amount-a.amount);
+}
+function renderDrillDown(){
+  const rows=drillCats();const total=rows.reduce((s,r)=>s+r.amount,0);
+  document.getElementById('drillTitle').textContent='Top Expenses — '+periodLabel()+'  ·  '+cad(total)+' total';
+  const top=rows.slice(0,12);
+  document.getElementById('drillChart').parentElement.style.height=Math.max(230,top.length*30+44)+'px';
+  if(charts.drill)charts.drill.destroy();
+  charts.drill=new Chart(document.getElementById('drillChart'),{
+    type:'bar',data:{labels:top.map(e=>e.category),datasets:[{data:top.map(e=>e.amount),backgroundColor:top.map((_,i)=>PAL[i%PAL.length]),borderRadius:4}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>cad(c.raw)+'  ('+(100*c.raw/total).toFixed(1)+'%)'}}},scales:{x:{ticks:{callback:v=>'$'+(v/1000).toFixed(1)+'k'}},y:{ticks:{autoSkip:false,font:{size:11}}}}}
+  });
+  document.getElementById('drillToggle').textContent=(drillOpen?'Hide full table ▴':`Show all ${rows.length} categories ▾`);
+  document.getElementById('drillTableWrap').style.display=drillOpen?'block':'none';
+  if(drillOpen)renderDrillTable(rows,total);
+}
+function renderDrillTable(rows,total){
+  const k=drillSort.key,dir=drillSort.dir;
+  const sorted=[...rows].sort((a,b)=>{const va=a[k],vb=b[k];return(typeof va==='number'?va-vb:String(va).localeCompare(String(vb)))*dir;});
+  const ar=key=>k===key?(dir>0?'▲':'▼'):'';
+  let h=`<tr>
+    <th data-k="category">Category <span class="ar">${ar('category')}</span></th>
+    <th data-k="grand">Group <span class="ar">${ar('grand')}</span></th>
+    <th class="r" data-k="amount">Amount <span class="ar">${ar('amount')}</span></th>
+    <th class="r">% of period</th></tr>`;
+  h+=sorted.map(r=>`<tr><td>${r.category}</td><td class="mut">${r.grand}</td><td class="r">${cad(r.amount)}</td><td class="r mut">${(100*r.amount/total).toFixed(1)}%</td></tr>`).join('');
+  h+=`<tr><td><b>Total</b></td><td></td><td class="r"><b>${cad(total)}</b></td><td class="r">100%</td></tr>`;
+  const t=document.getElementById('drillTable');t.innerHTML=h;
+  t.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{
+    const key=th.dataset.k;if(drillSort.key===key)drillSort.dir*=-1;else{drillSort.key=key;drillSort.dir=key==='category'||key==='grand'?1:-1;}
+    renderDrillTable(rows,total);
+  }));
+}
+document.getElementById('drillToggle').addEventListener('click',()=>{drillOpen=!drillOpen;renderDrillDown();});
+
+/* ── Tab 1: upcoming + arap + accounts ── */
+function renderUpcoming(){
+  const today=new Date();today.setHours(12,0,0,0);const in30=new Date(today);in30.setDate(in30.getDate()+30);
+  const bills=[];
+  D.rec.forEach(r=>{
+    let due;
+    if(r.frequency==='Monthly'){const d1=new Date(today.getFullYear(),today.getMonth(),+r.day_of_month,12);due=d1>=today?d1:new Date(today.getFullYear(),today.getMonth()+1,+r.day_of_month,12);}
+    else if(r.frequency==='Yearly'&&r.month_of_year){const d1=new Date(today.getFullYear(),+r.month_of_year-1,+r.day_of_month,12);due=d1>=today?d1:new Date(today.getFullYear()+1,+r.month_of_year-1,+r.day_of_month,12);}
+    if(due&&due<=in30)bills.push({due,desc:r.description,amt:+r.amount_cad,yearly:r.frequency==='Yearly'});
+  });
+  bills.sort((a,b)=>a.due-b.due);
+  const total=bills.reduce((s,b)=>s+b.amt,0);
+  const top=bills.slice(0,10),rest=bills.length-top.length;
+  document.getElementById('upcoming').innerHTML=
+    (bills.length?`<div style="font-size:11px;color:var(--mut);margin-bottom:6px">${bills.length} bills · ${cad(total)} due in 30 days</div>`:'')+
+    top.map(b=>`<div class="bill-row"><div class="bill-date">${fmtd(b.due)}</div><div class="bill-desc">${b.desc}${b.yearly?' <span class="pill">yearly</span>':''}</div><div class="red">${cad(b.amt)}</div></div>`).join('')+
+    (rest>0?`<div style="color:var(--mut);font-size:11px;padding:6px 0 0">…and ${rest} more</div>`:'');
+}
+function renderARAP(){
+  const rows=D.arap.filter(a=>Math.abs(+a.amount_cad)>.01).sort((a,b)=>+b.amount_cad- +a.amount_cad);
+  document.getElementById('arapTbl').innerHTML='<tr><th>Counterparty</th><th>Status</th><th class="r">Amount</th></tr>'+
+    (rows.length?rows.map(a=>{const pos=+a.amount_cad>0;return`<tr><td>${a.name}</td><td><span class="pill ${pos?'pill-g':'pill-r'}">${a.type==='receivable'?(pos?'owed to you':'net adj'):'you owe'}</span></td><td class="r ${pos?'green':'red'}">${cad(Math.abs(+a.amount_cad))}</td></tr>`;}).join(''):'<tr><td colspan="3" class="mut">All settled</td></tr>');
+}
+function renderLiquidCC(){
+  const liq=D.accounts.filter(a=>a.bucket==='Liquid'&& +a.closing_cad!==0).sort((a,b)=>+b.closing_cad- +a.closing_cad);
+  const cc=D.accounts.filter(a=>a.bucket==='CC'&& +a.closing_cad!==0).sort((a,b)=>+a.closing_cad- +b.closing_cad);
+  const liqT=liq.reduce((s,a)=>s+ +a.closing_cad,0), ccT=cc.reduce((s,a)=>s+ +a.closing_cad,0);
+  document.getElementById('liqTbl').innerHTML='<tr><th>Account</th><th class="r">Balance</th></tr>'+
+    liq.map(a=>`<tr><td>${a.name}</td><td class="r green">${cad(+a.closing_cad)}</td></tr>`).join('')+
+    `<tr><td class="mut"><b>Liquid subtotal</b></td><td class="r"><b>${cad(liqT)}</b></td></tr>`+
+    cc.map(a=>`<tr><td>${a.name} <span class="pill">card</span></td><td class="r red">${cad(+a.closing_cad)}</td></tr>`).join('')+
+    `<tr><td class="mut"><b>Cards subtotal</b></td><td class="r red"><b>${cad(ccT)}</b></td></tr>`;
+}
+
+/* ══════════════════════ Tab 2: Portfolio ══════════════════════ */
+function renderPortfolio(){
+  const port=D.holdings.filter(h=>h.bucket==='Portfolio');
+  const total=port.reduce((s,h)=>s+ +h.market_value_cad,0);
+  const last=D.nw[D.nw.length-1]||{};
+  const netLiq=+last.net_liquid_cad||0;
+  const tw=+(last.total_wealth_cad)||(netLiq+total);
+  document.getElementById('pkpis').innerHTML=[
+    ['Total Wealth',cad(tw),'navy','liquid + portfolio'],
+    ['Portfolio',cad(total),'navy','long-term holdings'],
+    ['% in Portfolio',(100*total/(tw||1)).toFixed(1)+'%','blue','of total wealth'],
+    ['Net Liquid',cad(netLiq),'green','spendable now'],
+  ].map(([l,v,c,h])=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val ${c}">${v}</div><div class="hint">${h}</div></div>`).join('');
+
+  if(charts.tw)charts.tw.destroy();
+  charts.tw=new Chart(document.getElementById('twChart'),{
+    data:{labels:D.nw.map(r=>mlbl(r.month)),datasets:[
+      {type:'line',label:'Net Liquid',data:D.nw.map(r=>+r.net_liquid_cad),borderColor:'#1f7a43',backgroundColor:'rgba(31,122,67,.10)',fill:true,tension:.3,yAxisID:'y'},
+      {type:'line',label:'Total Wealth',data:D.nw.map(r=>r.total_wealth_cad?+r.total_wealth_cad:null),borderColor:'#2E75B6',spanGaps:true,tension:.3,pointRadius:6,yAxisID:'y1'},
+    ]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{position:'left',ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+
+  const byAC={};port.forEach(h=>{byAC[h.asset_class]=(byAC[h.asset_class]||0)+ +h.market_value_cad;});
+  const acE=Object.entries(byAC).sort((a,b)=>b[1]-a[1]);
+  if(charts.ac)charts.ac.destroy();
+  charts.ac=new Chart(document.getElementById('acChart'),{type:'doughnut',data:{labels:acE.map(e=>e[0]),datasets:[{data:acE.map(e=>e[1]),backgroundColor:PAL}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+cad(c.raw)+' ('+(100*c.raw/total).toFixed(1)+'%)'}}}}});
+
+  const byGeo={};port.forEach(h=>{byGeo[h.geography]=(byGeo[h.geography]||0)+ +h.market_value_cad;});
+  const geoE=Object.entries(byGeo).sort((a,b)=>b[1]-a[1]);
+  if(charts.geo)charts.geo.destroy();
+  charts.geo=new Chart(document.getElementById('geoChart'),{type:'doughnut',data:{labels:geoE.map(e=>e[0]),datasets:[{data:geoE.map(e=>e[1]),backgroundColor:PAL}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+cad(c.raw)+' ('+(100*c.raw/total).toFixed(1)+'%)'}}}}});
+
+  const byAcct={};port.forEach(h=>{byAcct[h.account]=(byAcct[h.account]||0)+ +h.market_value_cad;});
+  const aR=Object.entries(byAcct).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('acctTbl').innerHTML='<tr><th>Account</th><th class="r">Value</th><th class="r">%</th></tr>'+
+    aR.map(e=>`<tr><td>${e[0]}</td><td class="r">${cad(e[1])}</td><td class="r mut">${(100*e[1]/total).toFixed(1)}%</td></tr>`).join('')+
+    `<tr><td><b>Total</b></td><td class="r"><b>${cad(total)}</b></td><td class="r">100%</td></tr>`;
+
+  document.getElementById('acTbl').innerHTML='<tr><th>Asset Class</th><th class="r">Value</th><th class="r">%</th></tr>'+
+    acE.map(e=>`<tr><td>${e[0]}</td><td class="r">${cad(e[1])}</td><td class="r mut">${(100*e[1]/total).toFixed(1)}%</td></tr>`).join('')+
+    `<tr><td><b>Total</b></td><td class="r"><b>${cad(total)}</b></td><td class="r">100%</td></tr>`;
+
+  renderHoldings(port,total);
+}
+function renderHoldings(port,total){
+  const k=hldSort.key,dir=hldSort.dir;
+  const sorted=[...port].sort((a,b)=>{const va=a[k],vb=b[k];return((typeof va==='number'||!isNaN(+va))&&k==='market_value_cad'?(+va)-(+vb):String(va).localeCompare(String(vb)))*dir;});
+  const ar=key=>k===key?(dir>0?'▲':'▼'):'';
+  let h=`<tr>
+    <th data-k="ticker">Ticker <span class="ar">${ar('ticker')}</span></th>
+    <th data-k="account">Account <span class="ar">${ar('account')}</span></th>
+    <th data-k="asset_class">Asset Class <span class="ar">${ar('asset_class')}</span></th>
+    <th data-k="geography">Geo <span class="ar">${ar('geography')}</span></th>
+    <th class="r" data-k="market_value_cad">Value <span class="ar">${ar('market_value_cad')}</span></th>
+    <th class="r">%</th></tr>`;
+  h+=sorted.map(r=>`<tr><td><b>${r.ticker}</b><div class="mut" style="font-size:10.5px">${r.name||''}</div></td><td>${r.account}</td><td class="mut">${r.asset_class}</td><td class="mut">${r.geography}</td><td class="r">${cad(+r.market_value_cad)}</td><td class="r mut">${(100*(+r.market_value_cad)/total).toFixed(1)}%</td></tr>`).join('');
+  h+=`<tr><td colspan="4"><b>Total</b></td><td class="r"><b>${cad(total)}</b></td><td class="r">100%</td></tr>`;
+  const t=document.getElementById('hldTbl');t.innerHTML=h;
+  t.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{
+    const key=th.dataset.k;if(hldSort.key===key)hldSort.dir*=-1;else{hldSort.key=key;hldSort.dir=key==='market_value_cad'?-1:1;}
+    renderHoldings(port,total);
+  }));
+}
+
+/* ══════════════════════ Tabs ══════════════════════ */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  const t=b.dataset.tab;
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='port'){portInit=true;renderPortfolio();}
+}));
 </script>
 </body></html>
