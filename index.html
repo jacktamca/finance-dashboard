@@ -387,15 +387,15 @@ function render(){
 
 /* ── Tab 1: liquid KPIs ── */
 function renderKPIs(){
+  /* TFSAs moved to the Portfolio bucket on 2026-07-21, so 'Liquid' is now cash & bank only. */
   const liqGross=D.accounts.filter(a=>a.bucket==='Liquid').reduce((s,a)=>s+ +a.closing_cad,0);
-  const tfsa=D.accounts.filter(a=>a.bucket==='Liquid'&&/TFSA/i.test(a.name)).reduce((s,a)=>s+ +a.closing_cad,0);
   const cc=-D.accounts.filter(a=>a.bucket==='CC').reduce((s,a)=>s+ +a.closing_cad,0);
-  const spendable=liqGross-tfsa-cc;
+  const spendable=liqGross-cc;
   const recv=D.arap.filter(a=>a.type==='receivable'&& +a.amount_cad>0).reduce((s,a)=>s+ +a.amount_cad,0);
   const f=computeForecast();
   document.getElementById('kpis').innerHTML=[
-    ['Spendable',cad(spendable),spendable>=0?'navy':'red','after cards · excl. TFSA'],
-    ['Liquid Assets',cad(liqGross),'green','cash, bank, TFSA'],
+    ['Spendable',cad(spendable),spendable>=0?'navy':'red','after credit cards'],
+    ['Liquid Assets',cad(liqGross),'green','cash &amp; bank'],
     ['Cards to Repay',cad(cc),'red','credit-card balances'],
     ['Receivable',recv>0?cad(recv):'—',recv>0?'blue':'mut','owed to you'],
     ['Spent (MTD)',cad(f.spentTotal),'ink',`of ~${cad(f.regExp)} regular`],
