@@ -30,6 +30,7 @@ h1{margin:0;font-size:20px;color:var(--navy)}
 .sec h2{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px 2px;font-weight:700}
 .chartbox{position:relative;height:240px}
 .chartbox-sm{position:relative;height:230px}
+.cfnote{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.45}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
 th{color:var(--mut);font-weight:700;font-size:11px;text-transform:uppercase}
@@ -153,7 +154,7 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
 
       <div class="sec grid two">
         <div><h2>Net Liquid Trend</h2><div class="card"><div class="chartbox"><canvas id="nwChart"></canvas></div></div></div>
-        <div><h2>Monthly Cashflow</h2><div class="card"><div class="chartbox"><canvas id="cfChart"></canvas></div></div></div>
+        <div><h2>Monthly Cashflow</h2><div class="card"><div class="chartbox"><canvas id="cfChart"></canvas></div><div id="cfNote" class="cfnote" style="display:none"></div></div></div>
       </div>
 
       <div class="sec">
@@ -258,7 +259,7 @@ async function loadREST(){
   const[accounts,nw,cf,cbc,rec,arap,hld]=await Promise.all([
     sb.from('accounts').select('name,bucket,closing_cad,as_of').order('bucket').order('closing_cad',{ascending:false}),
     sb.from('net_worth_monthly').select('month,net_liquid_cad,portfolio_cad,total_wealth_cad').order('month'),
-    sb.from('cashflow_monthly').select('month,income_cad,expense_cad,net_cad').order('month'),
+    sb.from('cashflow_monthly').select('month,income_cad,expense_cad,net_cad,income_excluded_cad').order('month'),
     sb.from('cashflow_by_category').select('month,grand_category,category,amount_cad').order('month').order('amount_cad',{ascending:false}),
     sb.from('recurrents').select('description,frequency,day_of_month,month_of_year,category,currency,amount_cad,last_paid').order('frequency').order('day_of_month'),
     sb.from('ar_ap').select('name,amount_cad,type'),
@@ -483,11 +484,36 @@ function renderNWChart(){
 function renderCFChart(){
   const cf=D.cf;
   if(charts.cf)charts.cf.destroy();
+  /* One-off windfalls (e.g. July's insurance proceeds) are netted out of THIS trend only,
+     via income_excluded_cad, so the ordinary months stay readable. income_cad / net_cad and
+     every KPI stay full — the note under the chart spells this out. */
+  const excl=cf.map(r=>+r.income_excluded_cad||0);
+  const incShown=cf.map((r,i)=>Math.max(0,(+r.income_cad||0)-excl[i]));
+  const note=document.getElementById('cfNote');
+  if(note){
+    const parts=cf.map((r,i)=>excl[i]>0?`${mlbl(r.month)} sets aside a one-off ${cad(excl[i])} inflow (insurance)`:null).filter(Boolean);
+    if(parts.length){note.innerHTML='Note: '+parts.join('; ')+' — still counted in net worth and income totals; the trend just sets it aside so the other months stay legible.';note.style.display='';}
+    else{note.style.display='none';}
+  }
   charts.cf=new Chart(document.getElementById('cfChart'),{
-    type:'bar',data:{labels:cf.map(r=>mlbl(r.month)),datasets:[
-      {label:'Income',data:cf.map(r=>+r.income_cad),backgroundColor:'#34a865'},
+    type:'bar',
+    data:{labels:cf.map(r=>mlbl(r.month)),datasets:[
+      {label:'Income',data:incShown,backgroundColor:'#34a865'},
       {label:'Expense',data:cf.map(r=>+r.expense_cad),backgroundColor:'#e07a6a'}]},
-    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
+    options:{maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom'},
+        tooltip:{callbacks:{afterBody:(items)=>{
+          const it=items.find(x=>x.datasetIndex===0);if(!it)return;
+          const e=excl[it.dataIndex];
+          if(e>0)return['','One-off excluded: '+cad(e),'Total income incl. one-off: '+cad(+cf[it.dataIndex].income_cad)];
+        }}}},
+      scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}},
+    plugins:[{id:'oneoffMark',afterDatasetsDraw(chart){
+      const {ctx}=chart,meta=chart.getDatasetMeta(0);
+      ctx.save();ctx.fillStyle='#6a4fb0';ctx.font='600 10px -apple-system,Segoe UI,Roboto,Arial,sans-serif';ctx.textAlign='center';
+      excl.forEach((e,i)=>{if(e>0&&meta.data[i]){const b=meta.data[i];const lbl='+'+(e>=1000?'$'+Math.round(e/1000)+'k':cad(e))+' one-off';ctx.fillText(lbl,b.x,Math.max(b.y-6,12));}});
+      ctx.restore();
+    }}]
   });
 }
 
