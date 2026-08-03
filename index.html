@@ -123,6 +123,7 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
   <div class="tabs" id="tabs">
     <button class="tab active" data-tab="spend">Spending &amp; Liquid</button>
     <button class="tab" data-tab="port">Portfolio</button>
+    <button class="tab" data-tab="wealth">Wealth Over Time</button>
   </div>
 </header>
 <div class="wrap">
@@ -168,6 +169,19 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
         </div>
       </div>
 
+      <div class="sec">
+        <h2>Compare Categories Over Time</h2>
+        <div class="card">
+          <div class="note" style="margin-bottom:8px">Pick categories to compare across months; toggle months to set the range. Dashed line = each category's average over the selected months.</div>
+          <div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Months</div>
+          <div class="periods" id="cmpMonthBtns"></div>
+          <div style="font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:8px 0 5px">Categories <span id="cmpCatCount" style="color:var(--blue)"></span></div>
+          <div class="periods" id="cmpCatChips" style="max-height:96px;overflow:auto"></div>
+          <div class="chartbox-sm" style="margin-top:10px"><canvas id="cmpChart"></canvas></div>
+          <div style="margin-top:8px;overflow-x:auto"><table id="cmpTbl"></table></div>
+        </div>
+      </div>
+
       <div class="sec grid two">
         <div><h2>Upcoming Bills (next 30 days)</h2><div class="card" id="upcoming"></div></div>
         <div><h2>Receivables &amp; Payables</h2><div class="card"><table id="arapTbl"></table></div></div>
@@ -197,6 +211,20 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
         <h2>Holdings Detail</h2>
         <div class="card"><table class="sortable" id="hldTbl"></table></div>
       </div>
+    </div>
+
+    <!-- ════════ TAB 3: WEALTH OVER TIME ════════ -->
+    <div class="tabpane" id="tab-wealth">
+      <div class="sec"><div class="grid kpis4" id="wkpis"></div></div>
+      <p class="note wrap" style="padding:0 2px;margin-top:-4px">Month-turn snapshots — each point is captured at the turn of the month from your latest holdings, then frozen so the history builds up over time. The Portfolio tab shows the live re-priced figures, which can differ slightly.</p>
+
+      <div class="sec"><h2>Total Wealth &amp; Portfolio Over Time</h2><div class="card"><div class="chartbox"><canvas id="wtsChart"></canvas></div></div></div>
+
+      <div class="sec"><h2>Portfolio Composition Over Time (by asset class)</h2><div class="card"><div class="periods" id="wcompToggle"></div><div class="chartbox"><canvas id="wcompChart"></canvas></div><div class="cfnote" id="wcompNote"></div></div></div>
+
+      <div class="sec"><h2>Asset Class — value by month</h2><div class="card" style="overflow-x:auto"><table id="wacTbl"></table></div></div>
+
+      <div class="sec"><h2>Month-over-Month</h2><div class="card"><table id="wmomTbl"></table></div></div>
     </div>
 
   </div>
@@ -248,15 +276,16 @@ const fmtd=dt=>dt.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
 Chart.defaults.color='#5b6b86';Chart.defaults.borderColor='#e3e8f0';Chart.defaults.font.family='-apple-system,Segoe UI,Roboto,Arial';
 
 let charts={};
-let D={accounts:[],nw:[],cf:[],cbc:[],rec:[],arap:[],holdings:[],asOf:null};
+let D={accounts:[],nw:[],cf:[],cbc:[],rec:[],arap:[],holdings:[],wsnap:[],wcomp:[],asOf:null};
 let period=localStorage.getItem('fp')||null;
-let portInit=false, drillOpen=false, drillSort={key:'amount',dir:-1}, hldSort={key:'market_value_cad',dir:-1};
+let portInit=false, wealthInit=false, drillOpen=false, drillSort={key:'amount',dir:-1}, hldSort={key:'market_value_cad',dir:-1};
+let compMode='stacked', cmpCats=null, cmpMonths=null;
 /* Grand-category lookup, built from whatever cashflow_by_category rows come back live */
 const CAT_GC={};
 
 /* ══════════════════════ Live fetch via Supabase (authenticated, RLS-gated) ══════════════════════ */
 async function loadREST(){
-  const[accounts,nw,cf,cbc,rec,arap,hld]=await Promise.all([
+  const[accounts,nw,cf,cbc,rec,arap,hld,wsnap,wcomp]=await Promise.all([
     sb.from('accounts').select('name,bucket,closing_cad,as_of').order('bucket').order('closing_cad',{ascending:false}),
     sb.from('net_worth_monthly').select('month,net_liquid_cad,portfolio_cad,total_wealth_cad').order('month'),
     sb.from('cashflow_monthly').select('month,income_cad,expense_cad,net_cad,income_excluded_cad').order('month'),
@@ -264,14 +293,16 @@ async function loadREST(){
     sb.from('recurrents').select('description,frequency,day_of_month,month_of_year,category,currency,amount_cad,last_paid').order('frequency').order('day_of_month'),
     sb.from('ar_ap').select('name,amount_cad,type'),
     sb.from('holdings').select('account,ticker,name,asset_class,geography,market_value_cad,bucket'),
+    sb.from('wealth_snapshots').select('month,net_liquid_cad,portfolio_cad,total_wealth_cad').order('month'),
+    sb.from('wealth_composition').select('month,asset_class,market_value_cad').order('month'),
   ]);
-  const tagged=[['accounts',accounts],['net_worth_monthly',nw],['cashflow_monthly',cf],['cashflow_by_category',cbc],['recurrents',rec],['ar_ap',arap],['holdings',hld]];
+  const tagged=[['accounts',accounts],['net_worth_monthly',nw],['cashflow_monthly',cf],['cashflow_by_category',cbc],['recurrents',rec],['ar_ap',arap],['holdings',hld],['wealth_snapshots',wsnap],['wealth_composition',wcomp]];
   const failed=tagged.find(([,r])=>r.error);
   if(failed)throw new Error(failed[0]+': '+failed[1].error.message);
-  const accD=accounts.data||[],nwD=nw.data||[],cfD=cf.data||[],cbcD=cbc.data||[],recD=rec.data||[],arapD=arap.data||[],hldD=hld.data||[];
+  const accD=accounts.data||[],nwD=nw.data||[],cfD=cf.data||[],cbcD=cbc.data||[],recD=rec.data||[],arapD=arap.data||[],hldD=hld.data||[],wsnapD=wsnap.data||[],wcompD=wcomp.data||[];
   cbcD.forEach(r=>{if(!(r.category in CAT_GC))CAT_GC[r.category]=r.grand_category;});
   const asOf=accD.reduce((m,a)=>a.as_of&&(!m||a.as_of>m)?a.as_of:m,null);
-  return{accounts:accD,nw:nwD,cf:cfD,cbc:cbcD,rec:recD,arap:arapD,holdings:hldD,asOf};
+  return{accounts:accD,nw:nwD,cf:cfD,cbc:cbcD,rec:recD,arap:arapD,holdings:hldD,wsnap:wsnapD,wcomp:wcompD,asOf};
 }
 
 /* ══════════════════════ Bootstrap ══════════════════════ */
@@ -381,9 +412,10 @@ function render(){
   renderKPIs();
   renderForecast();
   renderNWChart();renderCFChart();
-  renderPeriodBtns();renderDrillDown();
+  renderPeriodBtns();renderDrillDown();renderCatCompare();
   renderUpcoming();renderARAP();renderLiquidCC();
   if(portInit)renderPortfolio();
+  if(wealthInit)renderWealth();
 }
 
 /* ── Tab 1: liquid KPIs ── */
@@ -583,6 +615,63 @@ function renderDrillTable(rows,total){
 }
 document.getElementById('drillToggle').addEventListener('click',()=>{drillOpen=!drillOpen;renderDrillDown();});
 
+/* ── Tab 1: compare categories over time ── */
+function cmpAllMonths(){return [...new Set(D.cbc.map(r=>r.month))].sort();}
+function cmpAllCats(){
+  const tot={};
+  D.cbc.forEach(r=>{if(+r.amount_cad>0)tot[r.category]=(tot[r.category]||0)+ +r.amount_cad;});
+  return Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+}
+function renderCatCompare(){
+  const months=cmpAllMonths(), cats=cmpAllCats();
+  if(!months.length){document.getElementById('cmpChart').parentElement.parentElement.style.display='none';return;}
+  if(cmpMonths===null)cmpMonths=new Set(months);
+  if(cmpCats===null)cmpCats=new Set(cats.slice(0,3));
+  /* keep state valid if the data set changed */
+  [...cmpMonths].forEach(m=>{if(!months.includes(m))cmpMonths.delete(m);});
+  [...cmpCats].forEach(c=>{if(!cats.includes(c))cmpCats.delete(c);});
+  if(!cmpMonths.size)months.forEach(m=>cmpMonths.add(m));
+
+  const mb=document.getElementById('cmpMonthBtns');
+  mb.innerHTML=months.map(m=>`<button class="pbtn${cmpMonths.has(m)?' active':''}" data-m="${m}">${new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short'})}</button>`).join('');
+  mb.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m;if(cmpMonths.has(m))cmpMonths.delete(m);else cmpMonths.add(m);if(!cmpMonths.size)cmpMonths.add(m);renderCatCompare();}));
+
+  const cc=document.getElementById('cmpCatChips');
+  cc.innerHTML=cats.map(c=>`<button class="pbtn${cmpCats.has(c)?' active':''}" data-c="${encodeURIComponent(c)}">${c}</button>`).join('');
+  cc.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{const c=decodeURIComponent(b.dataset.c);if(cmpCats.has(c))cmpCats.delete(c);else cmpCats.add(c);renderCatCompare();}));
+  document.getElementById('cmpCatCount').textContent=cmpCats.size?`· ${cmpCats.size} selected`:'· pick some';
+
+  const selMonths=months.filter(m=>cmpMonths.has(m));
+  const selCats=cats.filter(c=>cmpCats.has(c));
+  const val=(c,m)=>{let s=0;D.cbc.forEach(r=>{if(r.category===c&&r.month===m)s+= +r.amount_cad;});return s;};
+
+  const ds=[];
+  selCats.forEach((c,i)=>{
+    const col=PAL[i%PAL.length];
+    const data=selMonths.map(m=>val(c,m));
+    const avg=data.length?data.reduce((s,x)=>s+x,0)/data.length:0;
+    ds.push({label:c,data,borderColor:col,backgroundColor:col,tension:.3,pointRadius:3,fill:false});
+    ds.push({label:c+' ·avg',data:selMonths.map(()=>avg),borderColor:col,borderDash:[5,4],borderWidth:1,pointRadius:0,fill:false});
+  });
+  document.getElementById('cmpChart').parentElement.style.height=Math.max(220,selCats.length*8+200)+'px';
+  if(charts.cmp)charts.cmp.destroy();
+  charts.cmp=new Chart(document.getElementById('cmpChart'),{type:'line',
+    data:{labels:selMonths.map(m=>mlbl(m)),datasets:ds},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11},filter:it=>!it.text.endsWith('·avg')}},
+        tooltip:{callbacks:{label:c=>c.dataset.label.replace(' ·avg',' (avg)')+': '+cad(c.raw)}}},
+      scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(1)+'k'}}}}});
+
+  let h='<tr><th>Category</th>'+selMonths.map(m=>`<th class="r">${mlbl(m)}</th>`).join('')+'<th class="r">Avg</th></tr>';
+  if(!selCats.length)h+=`<tr><td class="mut" colspan="${selMonths.length+2}">Pick one or more categories above to compare.</td></tr>`;
+  selCats.forEach(c=>{
+    const data=selMonths.map(m=>val(c,m));
+    const avg=data.length?data.reduce((s,x)=>s+x,0)/data.length:0;
+    h+=`<tr><td>${c}</td>`+data.map(v=>`<td class="r">${cad(v)}</td>`).join('')+`<td class="r"><b>${cad(avg)}</b></td></tr>`;
+  });
+  document.getElementById('cmpTbl').innerHTML=h;
+}
+
 /* ── Tab 1: upcoming + arap + accounts ── */
 function renderUpcoming(){
   const today=new Date();today.setHours(12,0,0,0);const in30=new Date(today);in30.setDate(in30.getDate()+30);
@@ -681,6 +770,103 @@ function renderHoldings(port,total){
   }));
 }
 
+/* ══════════════════════ Tab 3: Wealth Over Time ══════════════════════
+   Reads the append-only wealth_snapshots / wealth_composition tables — one row per
+   month, captured at each month-turn and frozen. This is the real history that
+   net_worth_monthly can't hold (there, portfolio/total exist only for the current
+   month because everything re-prices to the latest FX). */
+function renderWealth(){
+  const s=(D.wsnap||[]).slice().sort((a,b)=>a.month<b.month?-1:1);
+  const comp=D.wcomp||[];
+  const wk=document.getElementById('wkpis');
+  if(!s.length){
+    wk.innerHTML='<div class="card kpi"><div class="lbl">No snapshots yet</div><div class="val mut">—</div><div class="hint">a point is captured at each month-turn</div></div>';
+    ['wtsChart','wcompChart'].forEach(id=>{const c=Chart.getChart(document.getElementById(id));if(c)c.destroy();});
+    document.getElementById('wmomTbl').innerHTML='';
+    return;
+  }
+  const last=s[s.length-1], prev=s.length>1?s[s.length-2]:null;
+  const tw=+last.total_wealth_cad, pf=+last.portfolio_cad, nl=+last.net_liquid_cad;
+  const dTw=prev?tw-(+prev.total_wealth_cad):null;
+  const dPct=prev&&+prev.total_wealth_cad?100*dTw/(+prev.total_wealth_cad):null;
+  wk.innerHTML=[
+    ['Total Wealth',cad(tw),'navy','as of '+mlbl(last.month)],
+    ['MoM Change',dTw==null?'—':((dTw>=0?'+':'')+cad(dTw)),dTw==null?'mut':(dTw>=0?'green':'red'),dPct==null?'first snapshot':((dPct>=0?'+':'')+dPct.toFixed(1)+'% vs prior month')],
+    ['Portfolio',cad(pf),'blue','long-term holdings'],
+    ['Net Liquid',cad(nl),'green','spendable'],
+  ].map(([l,v,c,h])=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val ${c}">${v}</div><div class="hint">${h}</div></div>`).join('');
+
+  /* Trend: Total + Portfolio on the left axis (both ~230–260k), Net Liquid on the right
+     (~28–29k). Axes auto-scale to their own range so month-to-month moves stay visible. */
+  const labels=s.map(r=>mlbl(r.month));
+  if(charts.wts)charts.wts.destroy();
+  charts.wts=new Chart(document.getElementById('wtsChart'),{
+    data:{labels,datasets:[
+      {type:'line',label:'Total Wealth',data:s.map(r=>+r.total_wealth_cad),borderColor:'#1F3B5C',backgroundColor:'rgba(31,59,92,.08)',fill:true,tension:.3,pointRadius:4,yAxisID:'y'},
+      {type:'line',label:'Portfolio',data:s.map(r=>+r.portfolio_cad),borderColor:'#2E75B6',backgroundColor:'rgba(46,117,182,.05)',fill:true,tension:.3,pointRadius:4,yAxisID:'y'},
+      {type:'line',label:'Net Liquid',data:s.map(r=>+r.net_liquid_cad),borderColor:'#1f7a43',tension:.3,pointRadius:4,borderDash:[5,3],yAxisID:'y1'},
+    ]},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+cad(c.raw)}}},
+      scales:{y:{position:'left',title:{display:true,text:'Total / Portfolio'},ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}},
+              y1:{position:'right',title:{display:true,text:'Net Liquid'},grid:{drawOnChartArea:false},ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+
+  /* Composition: toggle between stacked $, 100% share, and per-class lines. */
+  const months=[...new Set(comp.map(r=>r.month))].sort();
+  const latestMonth=months[months.length-1];
+  const latVal={};comp.filter(r=>r.month===latestMonth).forEach(r=>latVal[r.asset_class]=+r.market_value_cad);
+  const classes=[...new Set(comp.map(r=>r.asset_class))].sort((a,b)=>(latVal[b]||0)-(latVal[a]||0));
+  const idx={};comp.forEach(r=>{idx[r.month+'|'+r.asset_class]=+r.market_value_cad;});
+  const mTot={};months.forEach(m=>{mTot[m]=classes.reduce((s,c)=>s+(idx[m+'|'+c]||0),0);});
+
+  const tg=document.getElementById('wcompToggle');
+  tg.innerHTML=[['stacked','Stacked $'],['share','Share %'],['lines','Lines']].map(([k,l])=>`<button class="pbtn${compMode===k?' active':''}" data-k="${k}">${l}</button>`).join('');
+  tg.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{compMode=b.dataset.k;renderWealth();}));
+
+  const isLines=compMode==='lines', isShare=compMode==='share';
+  const dsC=classes.map((c,i)=>{
+    const raw=months.map(m=>idx[m+'|'+c]||0);
+    const data=isShare?months.map((m,j)=>mTot[m]?100*raw[j]/mTot[m]:0):raw;
+    const col=PAL[i%PAL.length];
+    return{label:c,data,borderColor:col,backgroundColor:isLines?col:col+'cc',fill:!isLines,tension:.3,pointRadius:isLines?3:2,borderWidth:isLines?2:1};
+  });
+  if(charts.wcomp)charts.wcomp.destroy();
+  charts.wcomp=new Chart(document.getElementById('wcompChart'),{
+    type:'line',data:{labels:months.map(m=>mlbl(m)),datasets:dsC},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10.5}}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+(isShare?(+c.raw).toFixed(1)+'%':cad(c.raw))}}},
+      scales:{y:{stacked:!isLines,max:isShare?100:undefined,ticks:{callback:v=>isShare?v+'%':'$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+  document.getElementById('wcompNote').textContent=
+    (isShare?'Each asset class as a % of the portfolio':isLines?'One line per asset class — its own value trend':'Stacked market value by asset class')
+    +' at each month-turn snapshot — grows one column per month.';
+
+  /* Per-asset-class table: value each month + latest change + current share. */
+  const totNow=mTot[latestMonth]||1;
+  let ah='<tr><th>Asset class</th>'+months.map(m=>`<th class="r">${mlbl(m)}</th>`).join('')+'<th class="r">Δ last</th><th class="r">% now</th></tr>';
+  classes.forEach(c=>{
+    const vals=months.map(m=>idx[m+'|'+c]||0);
+    const dl=vals.length>1?vals[vals.length-1]-vals[vals.length-2]:null;
+    const pct=100*(idx[latestMonth+'|'+c]||0)/totNow;
+    ah+=`<tr><td>${c}</td>`+vals.map(v=>`<td class="r">${cad(v)}</td>`).join('')
+      +`<td class="r ${dl==null?'mut':(dl>=0?'green':'red')}">${dl==null?'—':(dl>=0?'+':'')+cad(dl)}</td>`
+      +`<td class="r mut">${pct.toFixed(1)}%</td></tr>`;
+  });
+  document.getElementById('wacTbl').innerHTML=ah;
+
+  /* Month-over-month table */
+  let h='<tr><th>Month</th><th class="r">Total Wealth</th><th class="r">Δ vs prior</th><th class="r">Portfolio</th><th class="r">Net Liquid</th></tr>';
+  s.forEach((r,i)=>{
+    const p=i>0?s[i-1]:null;
+    const d=p?(+r.total_wealth_cad)-(+p.total_wealth_cad):null;
+    const dp=p&&+p.total_wealth_cad?100*d/(+p.total_wealth_cad):null;
+    const dtxt=d==null?'<span class="mut">—</span>':`<span class="${d>=0?'green':'red'}">${d>=0?'+':''}${cad(d)}${dp!=null?` (${dp>=0?'+':''}${dp.toFixed(1)}%)`:''}</span>`;
+    h+=`<tr><td>${new Date(r.month+'T12:00:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'})}</td><td class="r">${cad(+r.total_wealth_cad)}</td><td class="r">${dtxt}</td><td class="r mut">${cad(+r.portfolio_cad)}</td><td class="r mut">${cad(+r.net_liquid_cad)}</td></tr>`;
+  });
+  document.getElementById('wmomTbl').innerHTML=h;
+}
+
 /* ══════════════════════ Tabs ══════════════════════ */
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');
@@ -688,6 +874,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
   document.getElementById('tab-'+t).classList.add('active');
   if(t==='port'){portInit=true;renderPortfolio();}
+  if(t==='wealth'){wealthInit=true;renderWealth();}
 }));
 </script>
 </body></html>
