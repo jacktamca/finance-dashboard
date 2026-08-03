@@ -276,7 +276,7 @@ const fmtd=dt=>dt.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
 Chart.defaults.color='#5b6b86';Chart.defaults.borderColor='#e3e8f0';Chart.defaults.font.family='-apple-system,Segoe UI,Roboto,Arial';
 
 let charts={};
-let D={accounts:[],nw:[],cf:[],cbc:[],rec:[],arap:[],holdings:[],wsnap:[],wcomp:[],asOf:null};
+let D={accounts:[],nw:[],cf:[],cbc:[],rec:[],arap:[],holdings:[],wsnap:[],wcomp:[],icbc:[],asOf:null};
 let period=localStorage.getItem('fp')||null;
 let portInit=false, wealthInit=false, drillOpen=false, drillSort={key:'amount',dir:-1}, hldSort={key:'market_value_cad',dir:-1};
 let compMode='stacked', cmpCats=null, cmpMonths=null;
@@ -285,7 +285,7 @@ const CAT_GC={};
 
 /* ══════════════════════ Live fetch via Supabase (authenticated, RLS-gated) ══════════════════════ */
 async function loadREST(){
-  const[accounts,nw,cf,cbc,rec,arap,hld,wsnap,wcomp]=await Promise.all([
+  const[accounts,nw,cf,cbc,rec,arap,hld,wsnap,wcomp,icbc]=await Promise.all([
     sb.from('accounts').select('name,bucket,closing_cad,as_of').order('bucket').order('closing_cad',{ascending:false}),
     sb.from('net_worth_monthly').select('month,net_liquid_cad,portfolio_cad,total_wealth_cad').order('month'),
     sb.from('cashflow_monthly').select('month,income_cad,expense_cad,net_cad,income_excluded_cad').order('month'),
@@ -293,16 +293,17 @@ async function loadREST(){
     sb.from('recurrents').select('description,frequency,day_of_month,month_of_year,category,currency,amount_cad,last_paid').order('frequency').order('day_of_month'),
     sb.from('ar_ap').select('name,amount_cad,type'),
     sb.from('holdings').select('account,ticker,name,asset_class,geography,market_value_cad,bucket'),
-    sb.from('wealth_snapshots').select('month,net_liquid_cad,portfolio_cad,total_wealth_cad').order('month'),
+    sb.from('wealth_snapshots').select('month,net_liquid_cad,portfolio_cad,total_wealth_cad,captured_at').order('month'),
     sb.from('wealth_composition').select('month,asset_class,market_value_cad').order('month'),
+    sb.from('income_by_category').select('month,grand_category,category,amount_cad').order('month'),
   ]);
-  const tagged=[['accounts',accounts],['net_worth_monthly',nw],['cashflow_monthly',cf],['cashflow_by_category',cbc],['recurrents',rec],['ar_ap',arap],['holdings',hld],['wealth_snapshots',wsnap],['wealth_composition',wcomp]];
+  const tagged=[['accounts',accounts],['net_worth_monthly',nw],['cashflow_monthly',cf],['cashflow_by_category',cbc],['recurrents',rec],['ar_ap',arap],['holdings',hld],['wealth_snapshots',wsnap],['wealth_composition',wcomp],['income_by_category',icbc]];
   const failed=tagged.find(([,r])=>r.error);
   if(failed)throw new Error(failed[0]+': '+failed[1].error.message);
-  const accD=accounts.data||[],nwD=nw.data||[],cfD=cf.data||[],cbcD=cbc.data||[],recD=rec.data||[],arapD=arap.data||[],hldD=hld.data||[],wsnapD=wsnap.data||[],wcompD=wcomp.data||[];
+  const accD=accounts.data||[],nwD=nw.data||[],cfD=cf.data||[],cbcD=cbc.data||[],recD=rec.data||[],arapD=arap.data||[],hldD=hld.data||[],wsnapD=wsnap.data||[],wcompD=wcomp.data||[],icbcD=icbc.data||[];
   cbcD.forEach(r=>{if(!(r.category in CAT_GC))CAT_GC[r.category]=r.grand_category;});
   const asOf=accD.reduce((m,a)=>a.as_of&&(!m||a.as_of>m)?a.as_of:m,null);
-  return{accounts:accD,nw:nwD,cf:cfD,cbc:cbcD,rec:recD,arap:arapD,holdings:hldD,wsnap:wsnapD,wcomp:wcompD,asOf};
+  return{accounts:accD,nw:nwD,cf:cfD,cbc:cbcD,rec:recD,arap:arapD,holdings:hldD,wsnap:wsnapD,wcomp:wcompD,icbc:icbcD,asOf};
 }
 
 /* ══════════════════════ Bootstrap ══════════════════════ */
@@ -392,8 +393,11 @@ function computeForecast(){
   const projReg=[...fixed,...variable].reduce((s,x)=>s+Math.max(x.exp,x.hap),0);
   const projSpend=projReg+adhocHap;
 
-  const incActual=(D.cf.find(r=>r.month===mm.cm)||{}).income_cad||0;
-  let incAvg=0,n=0;last3.forEach(m=>{const r=D.cf.find(x=>x.month===m);if(r){incAvg+=+r.income_cad;n++;}});
+  /* Net out dated one-off windfalls (e.g. July's insurance proceeds, carried in
+     income_excluded_cad) so a single windfall month doesn't inflate the income projection. */
+  const netInc=r=>(+((r&&r.income_cad)||0))-(+((r&&r.income_excluded_cad)||0));
+  const incActual=netInc(D.cf.find(r=>r.month===mm.cm));
+  let incAvg=0,n=0;last3.forEach(m=>{const r=D.cf.find(x=>x.month===m);if(r){incAvg+=netInc(r);n++;}});
   incAvg=n?incAvg/n:0;
   const projInc=Math.max(incAvg,+incActual);
 
@@ -615,45 +619,52 @@ function renderDrillTable(rows,total){
 }
 document.getElementById('drillToggle').addEventListener('click',()=>{drillOpen=!drillOpen;renderDrillDown();});
 
-/* ── Tab 1: compare categories over time ── */
-function cmpAllMonths(){return [...new Set(D.cbc.map(r=>r.month))].sort();}
-function cmpAllCats(){
+/* ── Tab 1: compare categories over time (expense + income) ──
+   Categories are keyed 'e|<cat>' or 'i|<cat>' so an income "Gift"/"Lottery" never
+   collides with the expense category of the same name (they're distinct rows in Excel). */
+function cmpAllMonths(){return [...new Set([...D.cbc,...(D.icbc||[])].map(r=>r.month))].sort();}
+function cmpRank(rows){
   const tot={};
-  D.cbc.forEach(r=>{if(+r.amount_cad>0)tot[r.category]=(tot[r.category]||0)+ +r.amount_cad;});
+  (rows||[]).forEach(r=>{if(+r.amount_cad>0)tot[r.category]=(tot[r.category]||0)+ +r.amount_cad;});
   return Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
 }
+function cmpLabel(k){const cat=k.slice(2);return k[0]==='i'?cat+' (income)':cat;}
+function cmpVal(k,m){const rows=k[0]==='i'?(D.icbc||[]):D.cbc,cat=k.slice(2);let s=0;rows.forEach(r=>{if(r.category===cat&&r.month===m)s+= +r.amount_cad;});return s;}
 function renderCatCompare(){
-  const months=cmpAllMonths(), cats=cmpAllCats();
+  const months=cmpAllMonths();
+  const expKeys=cmpRank(D.cbc).map(c=>'e|'+c);
+  const incKeys=cmpRank(D.icbc).map(c=>'i|'+c);
+  const allKeys=[...expKeys,...incKeys];
   if(!months.length){document.getElementById('cmpChart').parentElement.parentElement.style.display='none';return;}
   if(cmpMonths===null)cmpMonths=new Set(months);
-  if(cmpCats===null)cmpCats=new Set(cats.slice(0,3));
-  /* keep state valid if the data set changed */
+  if(cmpCats===null)cmpCats=new Set(expKeys.slice(0,3));
   [...cmpMonths].forEach(m=>{if(!months.includes(m))cmpMonths.delete(m);});
-  [...cmpCats].forEach(c=>{if(!cats.includes(c))cmpCats.delete(c);});
+  [...cmpCats].forEach(k=>{if(!allKeys.includes(k))cmpCats.delete(k);});
   if(!cmpMonths.size)months.forEach(m=>cmpMonths.add(m));
 
   const mb=document.getElementById('cmpMonthBtns');
   mb.innerHTML=months.map(m=>`<button class="pbtn${cmpMonths.has(m)?' active':''}" data-m="${m}">${new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short'})}</button>`).join('');
   mb.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m;if(cmpMonths.has(m))cmpMonths.delete(m);else cmpMonths.add(m);if(!cmpMonths.size)cmpMonths.add(m);renderCatCompare();}));
 
+  const chip=k=>`<button class="pbtn${cmpCats.has(k)?' active':''}" data-k="${encodeURIComponent(k)}">${k.slice(2)}</button>`;
+  const hdr=t=>`<div style="flex-basis:100%;font-size:9.5px;font-weight:700;color:var(--mut);margin-top:2px">${t}</div>`;
   const cc=document.getElementById('cmpCatChips');
-  cc.innerHTML=cats.map(c=>`<button class="pbtn${cmpCats.has(c)?' active':''}" data-c="${encodeURIComponent(c)}">${c}</button>`).join('');
-  cc.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{const c=decodeURIComponent(b.dataset.c);if(cmpCats.has(c))cmpCats.delete(c);else cmpCats.add(c);renderCatCompare();}));
+  cc.innerHTML=hdr('Expenses')+expKeys.map(chip).join('')+(incKeys.length?hdr('Income')+incKeys.map(chip).join(''):'');
+  cc.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{const k=decodeURIComponent(b.dataset.k);if(cmpCats.has(k))cmpCats.delete(k);else cmpCats.add(k);renderCatCompare();}));
   document.getElementById('cmpCatCount').textContent=cmpCats.size?`· ${cmpCats.size} selected`:'· pick some';
 
   const selMonths=months.filter(m=>cmpMonths.has(m));
-  const selCats=cats.filter(c=>cmpCats.has(c));
-  const val=(c,m)=>{let s=0;D.cbc.forEach(r=>{if(r.category===c&&r.month===m)s+= +r.amount_cad;});return s;};
+  const selKeys=allKeys.filter(k=>cmpCats.has(k));
 
   const ds=[];
-  selCats.forEach((c,i)=>{
+  selKeys.forEach((k,i)=>{
     const col=PAL[i%PAL.length];
-    const data=selMonths.map(m=>val(c,m));
+    const data=selMonths.map(m=>cmpVal(k,m));
     const avg=data.length?data.reduce((s,x)=>s+x,0)/data.length:0;
-    ds.push({label:c,data,borderColor:col,backgroundColor:col,tension:.3,pointRadius:3,fill:false});
-    ds.push({label:c+' ·avg',data:selMonths.map(()=>avg),borderColor:col,borderDash:[5,4],borderWidth:1,pointRadius:0,fill:false});
+    ds.push({label:cmpLabel(k),data,borderColor:col,backgroundColor:col,tension:.3,pointRadius:3,fill:false});
+    ds.push({label:cmpLabel(k)+' ·avg',data:selMonths.map(()=>avg),borderColor:col,borderDash:[5,4],borderWidth:1,pointRadius:0,fill:false});
   });
-  document.getElementById('cmpChart').parentElement.style.height=Math.max(220,selCats.length*8+200)+'px';
+  document.getElementById('cmpChart').parentElement.style.height=Math.max(220,selKeys.length*8+200)+'px';
   if(charts.cmp)charts.cmp.destroy();
   charts.cmp=new Chart(document.getElementById('cmpChart'),{type:'line',
     data:{labels:selMonths.map(m=>mlbl(m)),datasets:ds},
@@ -663,11 +674,11 @@ function renderCatCompare(){
       scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(1)+'k'}}}}});
 
   let h='<tr><th>Category</th>'+selMonths.map(m=>`<th class="r">${mlbl(m)}</th>`).join('')+'<th class="r">Avg</th></tr>';
-  if(!selCats.length)h+=`<tr><td class="mut" colspan="${selMonths.length+2}">Pick one or more categories above to compare.</td></tr>`;
-  selCats.forEach(c=>{
-    const data=selMonths.map(m=>val(c,m));
+  if(!selKeys.length)h+=`<tr><td class="mut" colspan="${selMonths.length+2}">Pick one or more categories above to compare.</td></tr>`;
+  selKeys.forEach(k=>{
+    const data=selMonths.map(m=>cmpVal(k,m));
     const avg=data.length?data.reduce((s,x)=>s+x,0)/data.length:0;
-    h+=`<tr><td>${c}</td>`+data.map(v=>`<td class="r">${cad(v)}</td>`).join('')+`<td class="r"><b>${cad(avg)}</b></td></tr>`;
+    h+=`<tr><td>${cmpLabel(k)}</td>`+data.map(v=>`<td class="r">${cad(v)}</td>`).join('')+`<td class="r"><b>${cad(avg)}</b></td></tr>`;
   });
   document.getElementById('cmpTbl').innerHTML=h;
 }
@@ -786,11 +797,13 @@ function renderWealth(){
     return;
   }
   const last=s[s.length-1], prev=s.length>1?s[s.length-2]:null;
+  const capDay=t=>t?new Date(t).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):null;
+  const capstr=capDay(last.captured_at)||mlbl(last.month);
   const tw=+last.total_wealth_cad, pf=+last.portfolio_cad, nl=+last.net_liquid_cad;
   const dTw=prev?tw-(+prev.total_wealth_cad):null;
   const dPct=prev&&+prev.total_wealth_cad?100*dTw/(+prev.total_wealth_cad):null;
   wk.innerHTML=[
-    ['Total Wealth',cad(tw),'navy','as of '+mlbl(last.month)],
+    ['Total Wealth',cad(tw),'navy','snapshot '+capstr],
     ['MoM Change',dTw==null?'—':((dTw>=0?'+':'')+cad(dTw)),dTw==null?'mut':(dTw>=0?'green':'red'),dPct==null?'first snapshot':((dPct>=0?'+':'')+dPct.toFixed(1)+'% vs prior month')],
     ['Portfolio',cad(pf),'blue','long-term holdings'],
     ['Net Liquid',cad(nl),'green','spendable'],
@@ -856,13 +869,13 @@ function renderWealth(){
   document.getElementById('wacTbl').innerHTML=ah;
 
   /* Month-over-month table */
-  let h='<tr><th>Month</th><th class="r">Total Wealth</th><th class="r">Δ vs prior</th><th class="r">Portfolio</th><th class="r">Net Liquid</th></tr>';
+  let h='<tr><th>Month</th><th>Captured</th><th class="r">Total Wealth</th><th class="r">Δ vs prior</th><th class="r">Portfolio</th><th class="r">Net Liquid</th></tr>';
   s.forEach((r,i)=>{
     const p=i>0?s[i-1]:null;
     const d=p?(+r.total_wealth_cad)-(+p.total_wealth_cad):null;
     const dp=p&&+p.total_wealth_cad?100*d/(+p.total_wealth_cad):null;
     const dtxt=d==null?'<span class="mut">—</span>':`<span class="${d>=0?'green':'red'}">${d>=0?'+':''}${cad(d)}${dp!=null?` (${dp>=0?'+':''}${dp.toFixed(1)}%)`:''}</span>`;
-    h+=`<tr><td>${new Date(r.month+'T12:00:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'})}</td><td class="r">${cad(+r.total_wealth_cad)}</td><td class="r">${dtxt}</td><td class="r mut">${cad(+r.portfolio_cad)}</td><td class="r mut">${cad(+r.net_liquid_cad)}</td></tr>`;
+    h+=`<tr><td>${new Date(r.month+'T12:00:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'})}</td><td class="mut">${capDay(r.captured_at)||'—'}</td><td class="r">${cad(+r.total_wealth_cad)}</td><td class="r">${dtxt}</td><td class="r mut">${cad(+r.portfolio_cad)}</td><td class="r mut">${cad(+r.net_liquid_cad)}</td></tr>`;
   });
   document.getElementById('wmomTbl').innerHTML=h;
 }
