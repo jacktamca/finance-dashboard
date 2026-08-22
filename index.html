@@ -99,15 +99,23 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
 .note{font-size:11px;color:var(--mut);margin:2px 0 0}
 .hidden{display:none}
 #loginScreen{padding-top:18vh;text-align:center}
+#loginForm{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:4px}
+#loginEmail{padding:12px 14px;font-size:15px;font-family:inherit;width:min(300px,80vw);border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--ink);text-align:center}
+#loginEmail:focus{outline:none;border-color:var(--blue)}
 #loginBtn{padding:14px 28px;font-size:15px;cursor:pointer;border:none;background:var(--blue);color:#fff;border-radius:10px;font-family:inherit;font-weight:700}
 #loginBtn:disabled{opacity:.6;cursor:default}
 #signOutLink{color:var(--mut);font-size:12px;text-decoration:none;flex-shrink:0;align-self:center}
+#whoami{color:var(--mut);font-size:11px;flex-shrink:0;align-self:center;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
 
 <div id="loginScreen" class="wrap">
   <h1>Financial Dashboard</h1>
   <p class="sub">Private dashboard — sign in to view.</p>
-  <button id="loginBtn">Email me a sign-in link</button>
+  <form id="loginForm">
+    <input id="loginEmail" type="email" name="email" placeholder="your email address"
+           autocomplete="email" autocapitalize="off" spellcheck="false" required>
+    <button id="loginBtn" type="submit">Email me a sign-in link</button>
+  </form>
   <p class="sub" id="loginMsg" style="margin-top:16px"></p>
 </div>
 
@@ -117,6 +125,7 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
     <div><h1>Financial Dashboard</h1><div class="sub" id="sub">Loading…</div></div>
     <div style="display:flex;gap:10px;align-items:center">
       <span class="chip" id="srcChip" style="background:#eef1f7;color:var(--mut)">⟳</span>
+      <span id="whoami"></span>
       <a href="#" id="signOutLink">Sign out</a>
     </div>
   </div>
@@ -236,31 +245,54 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
 /* ══════════════════════ Auth (Supabase magic link) ══════════════════════ */
 const SUPABASE_URL='https://altyxumwjuyjbzknxozr.supabase.co';
 const SUPABASE_KEY='sb_publishable_NsaQgYX8CWBufc7EH3IyVA_HEQ7LtjK';
-const OWNER_EMAIL='jacktamca@gmail.com';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const loginScreen=document.getElementById('loginScreen');
 const dashScreen=document.getElementById('dashScreen');
 const loginMsg=document.getElementById('loginMsg');
 const loginBtn=document.getElementById('loginBtn');
+const loginForm=document.getElementById('loginForm');
+const loginEmail=document.getElementById('loginEmail');
 
-loginBtn.addEventListener('click',async()=>{
+/* This page lives in a PUBLIC repo, so no viewer's address is hardcoded here — the
+   reader types their own. Two things keep that safe:
+     · shouldCreateUser:false — a link is only ever sent to an account an admin has
+       already created in Supabase Auth, so this form cannot mint new users.
+     · The confirmation text below is identical whether or not the address has access,
+       so the form can't be used to probe who is on the list.
+   The real gate is Postgres RLS: every mirror table is readable only by a session whose
+   JWT email is in public.allowed_viewers (checked via public.is_allowed_viewer()).
+   Adding or removing a viewer is one INSERT/DELETE there — no change to this file. */
+const NEUTRAL_MSG='If that address has access, a sign-in link is on its way. Open it on this device.';
+const NO_ACCOUNT=/signups? not allowed|user not found|otp_disabled/i;
+
+loginForm.addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const email=loginEmail.value.trim().toLowerCase();
+  if(!email)return;
   loginBtn.disabled=true;loginMsg.textContent='Sending…';
   const redirectTo=window.location.origin+window.location.pathname+window.location.search;
-  const{error}=await sb.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:redirectTo}});
+  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo,shouldCreateUser:false}});
   loginBtn.disabled=false;
-  loginMsg.textContent=error?('Error: '+error.message):('Check '+OWNER_EMAIL+' and open the link on this device.');
+  /* Surface real faults (rate limit, network) but never "no such user". */
+  loginMsg.textContent=(error&&!NO_ACCOUNT.test(error.message||''))?('Error: '+error.message):NEUTRAL_MSG;
 });
 document.getElementById('signOutLink').addEventListener('click',async(e)=>{
   e.preventDefault();
   await sb.auth.signOut();
+  document.getElementById('whoami').textContent='';
+  loginEmail.value='';loginMsg.textContent='';
   loginScreen.classList.remove('hidden');
   dashScreen.classList.add('hidden');
 });
-sb.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard();});
-(async()=>{const{data:{session}}=await sb.auth.getSession();if(session)showDashboard();})();
+sb.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard(session);});
+(async()=>{const{data:{session}}=await sb.auth.getSession();if(session)showDashboard(session);})();
 
-function showDashboard(){
+function showDashboard(session){
+  /* With more than one viewer, showing who is signed in stops a shared device from
+     quietly serving the wrong session. */
+  const who=session&&session.user&&session.user.email;
+  if(who)document.getElementById('whoami').textContent=who;
   loginScreen.classList.add('hidden');
   dashScreen.classList.remove('hidden');
   loadAll();
@@ -342,14 +374,35 @@ function gcOf(cat){return CAT_GC[cat]||(D.cbc.find(r=>r.category===cat)||{}).gra
    • Fixed bills  – from the recurrents register (monthly amount + any yearly
                     item whose month_of_year == current month).
    • Variable     – habitual categories (present ≥3 of last 5 months, not a
-                    lumpy Grand Category): expected = trailing 3-month average.
+                    lumpy Grand Category): expected = MEDIAN of the last 6
+                    completed months (see BASE_N below).
    • Ad-hoc       – everything else with spend this month: actual only, no target.
-*/
+
+   Why median-over-6 and not mean-over-3 (changed 2026-08-21):
+   a mean lets one unusual month leak into the forecast for the whole window, and the
+   window was short enough that a single outlier dominated it. In the Jan–Aug 2026
+   history the trailing 3 months were May–Jul — which is exactly the stretch distorted
+   by the bereavement: May carried a heavy salary month plus a $1,852 refund, and
+   Jun–Jul carried Money-for-Mum at $914 (vs $43–152 normally), Gift at ~$540/mo (vs
+   zero Jan–Apr) and a $1,441 Activity month. That projected August income at $9,187
+   when every ordinary month since January landed between $7,613 and $8,516.
+   A median ignores an outlier's size entirely, so one strange month can't move it.
+   Six months is the window: long enough to dilute a bad month, short enough to notice
+   a genuine change in the run-rate (e.g. mum's care costs stopping) rather than
+   averaging in spending that has structurally ended. */
+const BASE_N=6;          /* completed months in the baseline window */
+const MIN_FOR_MEDIAN=4;  /* below this, a median of 2–3 points is noisier than the mean */
+const summarise=xs=>{
+  if(!xs.length)return 0;
+  if(xs.length<MIN_FOR_MEDIAN)return xs.reduce((s,x)=>s+x,0)/xs.length;
+  const v=[...xs].sort((a,b)=>a-b),n=v.length;
+  return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;
+};
 function computeForecast(){
   const mm=monthMeta();
   const months=[...new Set(D.cbc.map(r=>r.month))].sort();
   const completed=months.filter(m=>m!==mm.cm);
-  const last5=completed.slice(-5), last3=completed.slice(-3);
+  const last5=completed.slice(-5), base=completed.slice(-BASE_N);
 
   const happ={};
   D.cbc.filter(r=>r.month===mm.cm).forEach(r=>{happ[r.category]=(happ[r.category]||0)+ +r.amount_cad;});
@@ -362,7 +415,11 @@ function computeForecast(){
   });
 
   const presence=c=>last5.filter(m=>D.cbc.some(r=>r.month===m&&r.category===c)).length;
-  const avg3=c=>{if(!last3.length)return 0;let s=0;last3.forEach(m=>{D.cbc.filter(r=>r.month===m&&r.category===c).forEach(r=>s+=+r.amount_cad);});return s/last3.length;};
+  /* A month the category didn't appear in counts as a real $0, not a gap — otherwise
+     an occasional category looks as expensive as a monthly one. */
+  const catBase=c=>summarise(base.map(m=>{
+    let s=0;D.cbc.filter(r=>r.month===m&&r.category===c).forEach(r=>s+=+r.amount_cad);return s;
+  }));
 
   const allCats=[...new Set([...D.cbc.map(r=>r.category),...fixedCats])];
   const fixed=[],variable=[],adhoc=[];
@@ -374,7 +431,7 @@ function computeForecast(){
     }else if(ADHOC_GRAND.has(gcOf(c))){
       if(h>0.5)adhoc.push({cat:c,exp:0,hap:h});
     }else if(presence(c)>=3){
-      const e=Math.max(0,avg3(c));
+      const e=Math.max(0,catBase(c));
       if(e>0.5||h>0.5)variable.push({cat:c,exp:e,hap:h});
     }else if(h>0.5){
       adhoc.push({cat:c,exp:0,hap:h});
@@ -397,9 +454,12 @@ function computeForecast(){
      income_excluded_cad) so a single windfall month doesn't inflate the income projection. */
   const netInc=r=>(+((r&&r.income_cad)||0))-(+((r&&r.income_excluded_cad)||0));
   const incActual=netInc(D.cf.find(r=>r.month===mm.cm));
-  let incAvg=0,n=0;last3.forEach(m=>{const r=D.cf.find(x=>x.month===m);if(r){incAvg+=netInc(r);n++;}});
-  incAvg=n?incAvg/n:0;
-  const projInc=Math.max(incAvg,+incActual);
+  /* Same median-over-6 baseline as the expense side. The floor at month-to-date actual
+     stays: it only binds when income already booked this month exceeds the baseline,
+     which is a real signal, not an optimistic assumption. */
+  const incBase=summarise(base.filter(m=>D.cf.some(x=>x.month===m))
+                              .map(m=>netInc(D.cf.find(x=>x.month===m))));
+  const projInc=Math.max(incBase,+incActual);
 
   return{mm,fixed,variable,adhoc,regExp,regHap,adhocHap,spentTotal,remaining,projSpend,projInc,
          projNet:projInc-projSpend,incActual:+incActual};
