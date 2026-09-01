@@ -144,8 +144,9 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
       <div class="sec"><div class="grid kpis" id="kpis"></div></div>
 
       <div class="sec">
-        <h2>This Month — <span id="fcastLabel" style="color:var(--ink)"></span></h2>
+        <h2><span id="fcastPrefix">This Month</span> — <span id="fcastLabel" style="color:var(--ink)"></span></h2>
         <div class="card">
+          <div class="periods" id="fcastMonthBtns"></div>
           <div class="fhead">
             <div class="fprog" id="fprog"></div>
           </div>
@@ -157,7 +158,7 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
             <span><span class="dot" style="background:#9a7a10"></span>near (&gt;90%)</span>
             <span><span class="dot" style="background:#c0392b"></span>over</span>
             <span><span class="dot" style="background:#33475f"></span>expected (target)</span>
-            <span><span class="dot" style="background:#8aa0bd"></span>today's pace</span>
+            <span id="paceLegend"><span class="dot" style="background:#8aa0bd"></span>today's pace</span>
           </div>
         </div>
       </div>
@@ -312,6 +313,10 @@ let D={accounts:[],nw:[],cf:[],cbc:[],rec:[],arap:[],holdings:[],wsnap:[],wcomp:
 let period=localStorage.getItem('fp')||null;
 let portInit=false, wealthInit=false, drillOpen=false, drillSort={key:'amount',dir:-1}, hldSort={key:'market_value_cad',dir:-1};
 let compMode='stacked', cmpCats=null, cmpMonths=null;
+/* Which month the "This Month" forecast panel is showing. null = follow the live month.
+   Deliberately NOT persisted to localStorage: the default should always be the current
+   month on a fresh load, otherwise a month picked in September silently sticks in October. */
+let fcastMonth=null;
 /* Grand-category lookup, built from whatever cashflow_by_category rows come back live */
 const CAT_GC={};
 
@@ -357,15 +362,17 @@ async function loadAll(){
 
 /* ══════════════════════ Month / pace helpers ══════════════════════ */
 function curMonthStr(){return D.nw.length?D.nw[D.nw.length-1].month:'2026-06-01';}
-function monthMeta(){
-  const cm=curMonthStr();const d=new Date(cm+'T12:00:00');
+function monthMeta(mstr){
+  const cm=mstr||fcastMonth||curMonthStr();const d=new Date(cm+'T12:00:00');
   const y=d.getFullYear(),m=d.getMonth();
   const dim=new Date(y,m+1,0).getDate();
-  const today=new Date();
+  const today=new Date(),eom=new Date(y,m+1,0,23,59,59);
+  const isCur=today.getFullYear()===y&&today.getMonth()===m;
+  const isPast=!isCur&&today>eom;
   let elapsed;
-  if(today.getFullYear()===y&&today.getMonth()===m)elapsed=today.getDate();
-  else if(today>new Date(y,m+1,0))elapsed=dim;else elapsed=0;
-  return{cm,y,m,monNum:m+1,dim,elapsed,frac:Math.min(1,Math.max(0,elapsed/dim))};
+  if(isCur)elapsed=today.getDate();
+  else if(isPast)elapsed=dim;else elapsed=0;
+  return{cm,y,m,monNum:m+1,dim,elapsed,isCur,isPast,frac:Math.min(1,Math.max(0,elapsed/dim))};
 }
 function gcOf(cat){return CAT_GC[cat]||(D.cbc.find(r=>r.category===cat)||{}).grand_category||'Other';}
 
@@ -398,10 +405,15 @@ const summarise=xs=>{
   const v=[...xs].sort((a,b)=>a-b),n=v.length;
   return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;
 };
-function computeForecast(){
-  const mm=monthMeta();
+function computeForecast(mstr){
+  const mm=monthMeta(mstr);
   const months=[...new Set(D.cbc.map(r=>r.month))].sort();
-  const completed=months.filter(m=>m!==mm.cm);
+  /* Months STRICTLY BEFORE the viewed one. Was `m!==mm.cm`, which was equivalent while the
+     panel could only ever show the latest month. Once a past month is selectable that version
+     leaks the FUTURE into the baseline: viewing August with September on file would put a
+     barely-started September into the median and drag every "expected" bar down. The expected
+     figures must be what the model would have said standing at the start of that month. */
+  const completed=months.filter(m=>m<mm.cm);
   const last5=completed.slice(-5), base=completed.slice(-BASE_N);
 
   const happ={};
@@ -459,10 +471,15 @@ function computeForecast(){
      which is a real signal, not an optimistic assumption. */
   const incBase=summarise(base.filter(m=>D.cf.some(x=>x.month===m))
                               .map(m=>netInc(D.cf.find(x=>x.month===m))));
-  const projInc=Math.max(incBase,+incActual);
+  /* For a CLOSED month there is nothing left to project — the month happened. Using the
+     max() floor or the per-category max(exp,hap) there would quietly inflate a settled
+     figure, so both columns collapse to the actuals. */
+  const projInc=mm.isPast?+incActual:Math.max(incBase,+incActual);
+  const outSpend=mm.isPast?spentTotal:projSpend;
 
-  return{mm,fixed,variable,adhoc,regExp,regHap,adhocHap,spentTotal,remaining,projSpend,projInc,
-         projNet:projInc-projSpend,incActual:+incActual};
+  return{mm,fixed,variable,adhoc,regExp,regHap,adhocHap,spentTotal,remaining,
+         projSpend:outSpend,projInc,projNet:projInc-outSpend,incActual:+incActual,
+         baseN:base.length};
 }
 
 /* ══════════════════════ Render orchestrator ══════════════════════ */
@@ -489,7 +506,10 @@ function renderKPIs(){
   const cc=-D.accounts.filter(a=>a.bucket==='CC').reduce((s,a)=>s+ +a.closing_cad,0);
   const spendable=liqGross-cc;
   const recv=D.arap.filter(a=>a.type==='receivable'&& +a.amount_cad>0).reduce((s,a)=>s+ +a.amount_cad,0);
-  const f=computeForecast();
+  /* Explicitly the live month, never the forecast panel's selection: the four balance KPIs
+     beside these are point-in-time and can't go historical, so mixing a past month into this
+     row would make it read half-now / half-then. Same separation the Period Drill-down has. */
+  const f=computeForecast(curMonthStr());
   document.getElementById('kpis').innerHTML=[
     ['Spendable',cad(spendable),spendable>=0?'navy':'red','after credit cards'],
     ['Liquid Assets',cad(liqGross),'green','cash &amp; bank'],
@@ -501,28 +521,57 @@ function renderKPIs(){
 }
 
 /* ── Tab 1: This-month forecast ── */
+/* Month picker for the forecast panel. Every month in the ledger is offered; the live month
+   is marked with the qbtn style so it's findable, and clicking it clears the override. Early
+   months legitimately show fixed bills only — there's no prior history to build a variable
+   baseline from, and showing an empty baseline is more honest than hiding the month. */
+function renderFcastMonthBtns(){
+  const el=document.getElementById('fcastMonthBtns');
+  if(!el)return;
+  const months=D.nw.map(r=>r.month);
+  if(months.length<2){el.style.display='none';return;}
+  el.style.display='';
+  const cur=curMonthStr();
+  const multiYear=new Set(months.map(m=>m.slice(0,4))).size>1;
+  const sel=fcastMonth||cur;
+  el.innerHTML=months.map(m=>{
+    const d=new Date(m+'T12:00:00');
+    const lbl=d.toLocaleDateString('en-CA',{month:'short'})+(multiYear?" '"+m.slice(2,4):'');
+    return `<button class="pbtn${m===cur?' qbtn':''}${m===sel?' active':''}" data-m="${m}" title="${d.toLocaleDateString('en-CA',{month:'long',year:'numeric'})}${m===cur?' (current month)':''}">${lbl}</button>`;
+  }).join('');
+  el.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{
+    fcastMonth=(b.dataset.m===cur)?null:b.dataset.m;
+    renderForecast();
+  }));
+}
 function renderForecast(){
+  renderFcastMonthBtns();
   const f=computeForecast();const mm=f.mm;
+  const past=mm.isPast;
+  document.getElementById('fcastPrefix').textContent=past?'Past Month':'This Month';
   document.getElementById('fcastLabel').textContent=new Date(mm.cm+'T12:00:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
   const pct=Math.round(mm.frac*100);
-  document.getElementById('fprog').innerHTML=`Day <b>${mm.elapsed}</b> of <b>${mm.dim}</b> · <b>${pct}%</b> through the month`;
+  document.getElementById('fprog').innerHTML=past
+    ? `<b>Closed month</b> · ${mm.dim} days · “expected” is what the model would have called from the ${f.baseN} month${f.baseN===1?'':'s'} before it`
+    : `Day <b>${mm.elapsed}</b> of <b>${mm.dim}</b> · <b>${pct}%</b> through the month`;
+  const pl=document.getElementById('paceLegend');if(pl)pl.style.display=past?'none':'';
 
   document.getElementById('fcastKPIs').innerHTML=`
     <div class="fkpi"><div class="fl">Expected (regular)</div><div class="fv navy">${cad(f.regExp)}</div><div class="fsub">fixed bills + habitual spend</div></div>
-    <div class="fkpi"><div class="fl">Spent so far</div><div class="fv ink">${cad(f.spentTotal)}</div><div class="fsub">${cad(f.regHap)} regular · ${cad(f.adhocHap)} one-off</div></div>
-    <div class="fkpi"><div class="fl">Likely still to spend</div><div class="fv ${f.remaining>50?'amber':'green'}">${cad(f.remaining)}</div><div class="fsub">remaining on regular items</div></div>
-    <div class="fkpi"><div class="fl">Projected month-end</div><div class="fv navy">${cad(f.projSpend)}</div><div class="fsub">spend at this rate</div></div>`;
+    <div class="fkpi"><div class="fl">${past?'Spent':'Spent so far'}</div><div class="fv ink">${cad(f.spentTotal)}</div><div class="fsub">${cad(f.regHap)} regular · ${cad(f.adhocHap)} one-off</div></div>
+    <div class="fkpi"><div class="fl">${past?'Came in under':'Likely still to spend'}</div><div class="fv ${f.remaining>50?'amber':'green'}">${cad(f.remaining)}</div><div class="fsub">${past?'regular items that ran light':'remaining on regular items'}</div></div>
+    <div class="fkpi"><div class="fl">${past?'Actual month-end':'Projected month-end'}</div><div class="fv navy">${cad(f.projSpend)}</div><div class="fsub">${past?'total spend that month':'spend at this rate'}</div></div>`;
 
   document.getElementById('netstrip').innerHTML=
-    `<span>Projected: <span class="ns green">${cad(f.projInc)}</span> income</span>`+
+    `<span>${past?'Actual':'Projected'}: <span class="ns green">${cad(f.projInc)}</span> income</span>`+
     `<span>−</span><span><span class="ns navy">${cad(f.projSpend)}</span> spend</span>`+
     `<span>=</span><span><span class="ns ${f.projNet>=0?'green':'red'}">${cad(f.projNet)}</span> net</span>`+
-    `<span class="mut" style="margin-left:auto">${f.projNet>=0?'on track for a surplus':'spending above income this month'}</span>`;
+    `<span class="mut" style="margin-left:auto">${past?(f.projNet>=0?'closed with a surplus':'spent above income that month'):(f.projNet>=0?'on track for a surplus':'spending above income this month')}</span>`;
 
   let html='';
   html+=barGroup('Fixed bills',f.fixed,mm,false);
-  html+=barGroup('Variable spending',f.variable,mm,true);
-  if(f.adhoc.length)html+=adhocGroup('Ad-hoc / one-off this month',f.adhoc);
+  html+=barGroup('Variable spending',f.variable,mm,!past);
+  if(f.adhoc.length)html+=adhocGroup(past?'Ad-hoc / one-off that month':'Ad-hoc / one-off this month',f.adhoc);
   document.getElementById('fcastBars').innerHTML=html;
 }
 function barGroup(title,rows,mm,pace){
