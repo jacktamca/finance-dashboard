@@ -106,6 +106,88 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
 #loginBtn:disabled{opacity:.6;cursor:default}
 #signOutLink{color:var(--mut);font-size:12px;text-decoration:none;flex-shrink:0;align-self:center}
 #whoami{color:var(--mut);font-size:11px;flex-shrink:0;align-self:center;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ── Tab 4: Cards ── */
+.tabs{flex-wrap:wrap}
+.cx-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cx-nav button{font-family:inherit;font-size:12px;font-weight:600;color:var(--navy);background:#eef3fb;border:1px solid #c8d8ee;border-radius:999px;padding:4px 11px;cursor:pointer}
+.cx-nav button:hover{border-color:var(--blue)}
+.cx-alerts{display:grid;gap:8px}
+.cx-alert{border-radius:12px;padding:10px 13px;font-size:12.5px;line-height:1.5;border:1px solid var(--line);background:#fff}
+.cx-alert.r{background:#fdf0ee;border-color:#f3c9c3}
+.cx-alert.a{background:#fbf6e6;border-color:#eedfa8}
+.cx-alert .t{font-weight:800;color:var(--ink)}
+.cx-a{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.cx-glbl{font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:10px 0 5px}
+.cx-glbl:first-child{margin-top:0}
+.cx-cats{display:flex;flex-wrap:wrap;gap:6px}
+.cx-cat{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink);font-family:inherit}
+.cx-cat:hover{border-color:var(--blue)}
+.cx-cat.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cx-ctrl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px}
+.cx-amt{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 10px;font-weight:700;color:var(--mut)}
+.cx-amt:focus-within{border-color:var(--blue)}
+.cx-amt input{border:0;outline:0;font:inherit;font-size:15px;font-weight:700;color:var(--ink);width:92px;padding:7px 2px;background:transparent}
+.cx-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.cx-seg button{border:0;border-right:1px solid var(--line);background:transparent;font-family:inherit;font-size:12px;font-weight:600;padding:7px 10px;color:var(--mut);cursor:pointer}
+.cx-seg button:last-child{border-right:0}
+.cx-seg button.on{background:var(--navy);color:#fff}
+.cx-win{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#eef7f1;border:1px solid #cde6d6;border-radius:12px;padding:12px 14px;margin:14px 0 6px}
+.cx-win.none{background:var(--bg);border-color:var(--line);color:var(--mut);font-size:13px}
+.cx-win .lbl{font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.4px}
+.cx-win .nm{font-size:19px;font-weight:800;color:var(--ink);margin-top:2px}
+.cx-win .why{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.45}
+.cx-win .rt{text-align:right;flex-shrink:0}
+.cx-win .big{font-size:26px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;line-height:1.1}
+.cx-win .amt{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:2px}
+.cx-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cx-row:last-child{border-bottom:0}
+.cx-row .nm{flex:1;min-width:0}
+.cx-row .nm b{font-size:13px}
+.cx-row.off{opacity:.55}
+.cx-row.tap{cursor:pointer}
+.cx-i{color:var(--blue);font-weight:700}
+.cx-more{font-size:11.5px;color:var(--ink);background:var(--bg);border-radius:8px;padding:6px 8px;margin-top:5px;line-height:1.45}
+.cx-sub{font-size:11px;color:var(--mut);margin-top:2px;line-height:1.45}
+.cx-bar{width:64px;flex-shrink:0;height:8px;background:#eef1f7;border-radius:5px;overflow:hidden}
+.cx-bar i{display:block;height:100%;border-radius:5px}
+.cx-val{width:74px;flex-shrink:0;text-align:right;font-variant-numeric:tabular-nums}
+.cx-val b{font-size:14px}
+.cx-val div{font-size:11px;color:var(--mut)}
+.cx-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cx-b{font-size:10px;padding:1px 7px;border-radius:999px;background:#e6f5ec;color:var(--green);font-weight:600;white-space:nowrap}
+.cx-b.no{background:#fde8e6;color:var(--red)}
+.cx-cap{color:var(--amber)}
+.cx-k{font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+table.cx-cheat tr[data-k]{cursor:pointer}
+table.cx-cheat tr[data-k]:hover td{background:#f7f9fd}
+table.cx-cheat td{vertical-align:top}
+.cx-tiles{grid-template-columns:1fr}
+@media(min-width:700px){.cx-tiles{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.cx-tiles{grid-template-columns:1fr 1fr 1fr}}
+.cx-tile{border-top:4px solid var(--navy);display:flex;flex-direction:column;gap:7px}
+.cx-th{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cx-th .n{font-size:15px;font-weight:800;color:var(--ink)}
+.cx-th .m{font-size:11px;color:var(--mut);margin-top:2px}
+.cx-th .pill{white-space:nowrap;flex-shrink:0}
+.cx-fee{font-size:12.5px}
+.cx-chips{display:flex;flex-wrap:wrap;gap:5px}
+.cx-chip{font-size:11px;background:#eef3fb;color:var(--navy);border-radius:7px;padding:3px 7px;font-weight:600}
+.cx-chip.base{background:var(--bg);color:var(--mut)}
+.cx-chip.low{background:#fde8e6;color:var(--red)}
+.cx-chg b{color:var(--ink);font-weight:700}
+.cx-ul{margin:0;padding-left:16px;font-size:12px;line-height:1.5;color:var(--ink)}
+.cx-det{font-size:12px;border-top:1px dashed var(--line);padding-top:8px}
+.cx-det table{font-size:12px;margin-top:2px}
+.cx-det td{padding:4px 4px;vertical-align:top}
+.cx-det a{color:var(--blue)}
+.cx-tbl td{vertical-align:top}
+.cx-before{margin-top:12px;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5px}
+.cx-before .cx-ul{margin-top:4px}
+.cx-prog{padding:10px 0;border-bottom:1px solid var(--line)}
+.cx-prog:last-child{border-bottom:0}
+.cx-prog .ph{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cx-prog .pv{text-align:right;font-size:12px;color:var(--mut);flex-shrink:0}
+.cx-prog .pv b{font-size:15px;color:var(--ink)}
 </style></head><body>
 
 <div id="loginScreen" class="wrap">
@@ -133,6 +215,7 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
     <button class="tab active" data-tab="spend">Spending &amp; Liquid</button>
     <button class="tab" data-tab="port">Portfolio</button>
     <button class="tab" data-tab="wealth">Wealth Over Time</button>
+    <button class="tab" data-tab="cards">Cards</button>
   </div>
 </header>
 <div class="wrap">
@@ -236,6 +319,56 @@ footer{color:var(--mut);font-size:11px;text-align:center;margin-top:20px;padding
 
       <div class="sec"><h2>Month-over-Month</h2><div class="card"><table id="wmomTbl"></table></div></div>
     </div>
+
+    <!-- ════════ TAB 4: CARDS ════════ -->
+    <div class="tabpane" id="tab-cards">
+      <div class="cx-nav" id="cxNav">
+        <button data-go="cxPick">Which card?</button><button data-go="cxCheat">Cheat sheet</button><button data-go="cxWallet">My cards</button><button data-go="cxFees">Fees &amp; cancel</button><button data-go="cxPoints">Points value</button>
+      </div>
+      <div id="cxLoading" class="note" style="padding:24px 2px">Loading cards…</div>
+      <div id="cxBody" style="display:none">
+        <div class="sec" id="cxAlertsWrap"><div class="cx-alerts" id="cxAlerts"></div></div>
+
+        <div class="sec" id="cxPick">
+          <h2>Which card should I use?</h2>
+          <div class="card">
+            <div id="cxCats"></div>
+            <div class="cx-ctrl">
+              <label class="cx-amt"><span id="cxSym">$</span><input id="cxAmt" type="number" inputmode="decimal" min="0" step="1" value="100" aria-label="Purchase amount"></label>
+              <div class="cx-seg" id="cxValSeg" title="How points are valued"><button data-v="easy" class="on">Simple redemption</button><button data-v="max">Best redemption</button></div>
+              <div class="cx-seg" id="cxWhoSeg" title="Whose cards to include"></div>
+            </div>
+            <div id="cxHint" class="note" style="margin-top:8px"></div>
+            <div id="cxWin"></div>
+            <div id="cxList"></div>
+          </div>
+        </div>
+
+        <div class="sec" id="cxCheat">
+          <h2>Cheat sheet — best card for each kind of purchase</h2>
+          <div class="card"><table class="cx-cheat" id="cxCheatTbl"></table><div class="note" style="margin-top:8px">Tap a row to open it in the picker. Uses the redemption setting above.</div></div>
+        </div>
+
+        <div class="sec" id="cxWallet">
+          <h2>My cards</h2>
+          <div class="grid cx-tiles" id="cxTiles"></div>
+          <div class="note" id="cxClosed" style="margin-top:8px"></div>
+        </div>
+
+        <div class="sec" id="cxFees">
+          <h2>Annual fees &amp; cancel plan</h2>
+          <div class="card"><table class="cx-tbl" id="cxFeeTbl"></table><div id="cxBefore"></div></div>
+        </div>
+
+        <div class="sec" id="cxPoints">
+          <h2>What your points are worth</h2>
+          <div class="card"><div id="cxPts"></div><div class="note" style="margin-top:8px" id="cxPtsNote"></div></div>
+        </div>
+
+        <p class="note" id="cxFoot" style="margin-top:16px;line-height:1.5"></p>
+      </div>
+    </div>
+
 
   </div>
 </div>
@@ -989,6 +1122,451 @@ function renderWealth(){
   document.getElementById('wmomTbl').innerHTML=h;
 }
 
+/* ══════════════════════ Tab 4: Cards ══════════════════════
+   Which card to use for a purchase, what each card is worth, and when to cancel the cards
+   kept only for a first-year offer (added 2026-12-01).
+   Card terms live in two RLS-locked reference tables, credit_cards and card_programs. They
+   are NOT part of the Excel mirror: they are kept by hand (Finance/scripts/cards_seed.sql)
+   and sync_to_supabase.py never touches them. This file sits in a PUBLIC repo, so it holds
+   only generic logic and category labels — every card, fee, date and personal note comes
+   from Supabase behind the same is_allowed_viewer() gate as the mirror tables. */
+let cardsInit=false, cxLoaded=false;
+let CX={cards:[],progs:{},rec:[],holders:[],primary:null};
+let cxCat='groceries', cxAmt=100, cxVal='easy', cxWho='all';
+const cxOpen=new Set(), cxRowOpen=new Set();
+/* ccy  = currency the purchase is charged in: CAD (Canadian merchant), FX (any other foreign
+          currency) or HKD.
+   only = the card network the merchant accepts (Costco warehouses: Mastercard only).
+   need = protection a card must have to be recommended first — renting a car on a card
+          without collision cover means buying the counter's waiver, which costs far more
+          than any cash back.
+   show = protections worth surfacing for that purchase. */
+const CX_CATS=[
+  {k:'groceries',l:'Groceries',i:'🛒',g:'Everyday',ccy:'CAD',hint:'Supermarkets. Costco and Walmart usually don’t count as “grocery” for card rewards.'},
+  {k:'dining',l:'Restaurants & cafés',i:'🍜',g:'Everyday',ccy:'CAD',hint:'Restaurants, bars, coffee shops.'},
+  {k:'gas',l:'Gas & EV charging',i:'⛽',g:'Everyday',ccy:'CAD'},
+  {k:'transit',l:'Public transit',i:'🚇',g:'Everyday',ccy:'CAD',hint:'TTC, GO, UP Express, Presto top-ups.'},
+  {k:'rideshare',l:'Taxi & rideshare',i:'🚕',g:'Everyday',ccy:'CAD'},
+  {k:'drugstore',l:'Drugstore',i:'💊',g:'Everyday',ccy:'CAD'},
+  {k:'costco',l:'Costco',i:'📦',g:'Everyday',ccy:'CAD',only:'Mastercard',hint:'Costco warehouses take Mastercard only, and card networks code Costco as a wholesale club, not a grocery store.'},
+  {k:'bills',l:'Bills & subscriptions',i:'🧾',g:'Bills',ccy:'CAD',hint:'Phone, internet, utilities, insurance, streaming, software — anything billed to the card automatically.'},
+  {k:'rent',l:'Rent',i:'🏠',g:'Bills',ccy:'CAD',hint:'Paid by card through a rent-payment service — compare its fee with the cash back.'},
+  {k:'flights',l:'Flights',i:'✈️',g:'Travel',ccy:'CAD',show:['travel_medical','trip_cancel','trip_interrupt','flight_delay','baggage'],hint:'Booked with the airline or a travel site. Card travel insurance usually needs the trip paid on that card.'},
+  {k:'hotels',l:'Hotels & trips',i:'🏨',g:'Travel',ccy:'CAD',show:['trip_cancel','trip_interrupt','hotel_burglary']},
+  {k:'expedia_td',l:'Expedia For TD',i:'🧳',g:'Travel',ccy:'CAD',show:['trip_cancel','trip_interrupt','flight_delay'],hint:'Travel booked on ExpediaForTD.com.'},
+  {k:'car_rental',l:'Car rental',i:'🚗',g:'Travel',ccy:'CAD',need:'rental_cdw',show:['rental_cdw'],hint:'Pay with a card that has rental-car collision cover, then decline the counter’s collision waiver.'},
+  {k:'electronics',l:'Electronics & big buys',i:'💻',g:'Shopping',ccy:'CAD',show:['purchase_protection','ext_warranty']},
+  {k:'phone',l:'New phone',i:'📱',g:'Shopping',ccy:'CAD',show:['mobile','purchase_protection','ext_warranty'],hint:'Buying the phone on a card with mobile-device insurance covers it against loss or damage.'},
+  {k:'other',l:'Everything else',i:'🛍️',g:'Shopping',ccy:'CAD'},
+  {k:'foreign',l:'Abroad / USD online',i:'🌍',g:'Foreign currency',ccy:'FX',hint:'Any charge in a currency other than CAD — travelling, or US sites that bill in USD.'},
+  {k:'hkd_online',l:'HKD online',i:'🖥️',g:'Foreign currency',ccy:'HKD',hint:'A Canadian card here spends CAD; a Hong Kong card spends your HKD.'},
+  {k:'hkd_shops',l:'HKD dining & shops',i:'🏙️',g:'Foreign currency',ccy:'HKD',hint:'A Canadian card here spends CAD; a Hong Kong card spends your HKD.'},
+  {k:'hkd_bills',l:'HKD bills',i:'📄',g:'Foreign currency',ccy:'HKD',hint:'HK insurance premiums, loans, utilities — if the merchant accepts a non-HK card. A Canadian card here spends CAD; a Hong Kong card spends your HKD.'},
+];
+const CX_GROUPS=['Everyday','Bills','Travel','Shopping','Foreign currency'];
+const CX_INS=[['travel_medical','Travel medical','Medical'],['trip_cancel','Trip cancellation','Trip cancel'],['trip_interrupt','Trip interruption','Trip interrupt'],['flight_delay','Flight delay','Flight delay'],['baggage','Baggage','Baggage'],['rental_cdw','Rental car collision','Rental car'],['hotel_burglary','Hotel burglary','Hotel theft'],['mobile','Mobile device','Phone'],['purchase_protection','Purchase protection','Purchase'],['ext_warranty','Extended warranty','Warranty']];
+
+/* ── helpers ── */
+const cxEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cxToday(){const t=new Date();t.setHours(12,0,0,0);return t;}
+const cxD=s=>s?new Date(s+'T12:00:00'):null;
+const cxAddDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const cxAddYears=(d,n)=>{const x=new Date(d);x.setFullYear(x.getFullYear()+n);return x;};
+const cxDays=d=>Math.round((d-cxToday())/864e5);
+const cxIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const cxNow=()=>cxIso(cxToday());
+/* Short date for tight spots: "Dec 11" when it's within two months, else "Dec 2027". */
+const cxWhen=s=>{const d=cxD(s);return cxDays(d)<=60?cxFmt(d,{month:'short',day:'numeric'}):cxFmt(d,{month:'short',year:'numeric'});};
+const cxFmt=(d,o)=>d?d.toLocaleDateString('en-CA',o||{month:'short',day:'numeric',year:'numeric'}):'—';
+const cxPct=n=>{const v=Math.round(n*100)/100;return(v<0?'−':'')+Math.abs(v).toLocaleString('en-CA',{maximumFractionDigits:2})+'%';};
+const cxMoney=(n,ccy,dp)=>(n<-0.004?'−':'')+(ccy==='HKD'?'HK$':'$')+Math.abs(n).toLocaleString('en-CA',{minimumFractionDigits:dp==null?2:dp,maximumFractionDigits:dp==null?2:dp});
+const cxFeeAmt=c=>(c.currency==='HKD'?'HK$':'$')+(+c.annual_fee).toLocaleString('en-CA');
+const cxCatOf=k=>CX_CATS.find(x=>x.k===k);
+const cxLabel=k=>k==='base'?'Everything else':(k==='foreign'||k==='fx')?'Foreign currency':(cxCatOf(k)||{l:k}).l;
+const cxInsShort=k=>(CX_INS.find(x=>x[0]===k)||[k,k,k])[2];
+const cxInsLong=k=>(CX_INS.find(x=>x[0]===k)||[k,k,k])[1];
+/* Tag cards that aren't the main cardholder's — unless the short name already says whose it is.
+   Holder names come from the data, never from this public file. */
+function cxHolder(c){return c.holder&&c.holder!==CX.primary&&!(c.short||'').includes(c.holder)?` <span class="pill">${cxEsc(c.holder)}</span>`:'';}
+
+/* ── rate engine ── */
+function cxProg(c){return CX.progs[c.program]||{key:'cash',unit:'pct',easy_cpp:1,max_cpp:1,name:'Cash back'};}
+function cxCpp(p){return +(cxVal==='max'?p.max_cpp:p.easy_cpp);}
+/* Earn rates can change on a date. An entry may carry `from`/`until` (YYYY-MM-DD; until is
+   exclusive), and a key may hold a list of entries in date order — e.g. a first-year rate,
+   then the normal one. cxLive picks the entry in force on a date, or null. */
+const cxArr=v=>v==null?[]:Array.isArray(v)?v:[v];
+const cxLive=(v,at)=>cxArr(v).find(x=>(!x.from||at>=x.from)&&(!x.until||at<x.until))||null;
+/* Earn keys that apply to a purchase, most specific first, and whether the card pays an FX fee.
+   A purchase is foreign for a card when it isn't in the card's own currency. `fx` is a card's
+   rate for any foreign currency; `foreign` (where a card has it) is its rate abroad / in USD. */
+function cxChain(c,cat){
+  if(cat.ccy==='CAD')return c.currency==='CAD'?{keys:[cat.k,'base'],foreign:false}:null;
+  if(cat.ccy==='HKD')return c.currency==='HKD'?{keys:[cat.k,'base'],foreign:false}:{keys:['fx','base'],foreign:true};
+  return{keys:['foreign','fx','base'],foreign:true};
+}
+function cxRateAt(c,cat,at){
+  const e=c.earn||{},ch=cxChain(c,cat);if(!ch||!e.base)return null;
+  let key=null,ent=null;
+  for(const k of ch.keys){const x=cxLive(e[k],at);if(x){key=k;ent=x;break;}}
+  if(!ent)return null;
+  const p=cxProg(c),pts=p.unit==='pts',cpp=cxCpp(p);
+  const gross=pts?(+ent.r)*cpp:+ent.r,fx=ch.foreign?+c.fx_fee:0;
+  return{ent,key,keys:ch.keys,pts,cpp,gross,fx,net:Math.round((gross-fx)*1e4)/1e4,p};
+}
+/* Return on $1 of a purchase in category `cat` on date `at` (default today), after any FX fee.
+   Points are converted at the chosen redemption value (simple or best). `next` is the first
+   later date when that return changes. */
+function cxRate(c,cat,at){
+  at=at||cxNow();
+  const r=cxRateAt(c,cat,at);if(!r)return null;
+  const e=c.earn||{};
+  const ds=[...new Set(r.keys.flatMap(k=>cxArr(e[k]).flatMap(x=>[x.from,x.until])))].filter(d=>d&&d>at).sort();
+  for(const d of ds){const n=cxRateAt(c,cat,d);if(n&&n.net!==r.net){r.next={at:d,net:n.net,ent:n.ent};break;}}
+  return r;
+}
+/* Accepted cards first, then cards with the protection the purchase needs, then by net
+   return. Ties go to the card with more relevant cover, then to the one whose rate holds
+   longer (no drop coming, no plan to cancel), then to the display order.
+   Ranking a future date leaves out cards you'll have cancelled by then. */
+function cxRank(cat,at,who){
+  const now=cxNow();at=at||now;who=who||cxWho;
+  const rows=[];
+  CX.cards.forEach(c=>{
+    if(c.plan==='closed'||!(c.earn&&c.earn.base))return;
+    if(who!=='all'&&c.holder!==who)return;
+    const f=c.plan==='cancel'?cxFee(c):null,end=f&&f.actBy?cxIso(f.actBy):null;
+    if(end&&at>now&&at>=end)return;
+    const r=cxRate(c,cat,at);if(!r)return;
+    const ins=c.insurance||{};
+    let hold=r.next&&r.next.net<r.net?r.next.at:'9999-12-31';
+    if(end&&end<hold)hold=end;
+    rows.push({c,r,hold,ok:!(cat.only&&c.network!==cat.only),meets:!cat.need||!!ins[cat.need],cover:(cat.show||[]).filter(k=>ins[k]).length});
+  });
+  rows.sort((a,b)=>(b.ok-a.ok)||(b.meets-a.meets)||(b.r.net-a.r.net)||(b.cover-a.cover)||(a.hold<b.hold?1:a.hold>b.hold?-1:0)||((a.c.plan==='cancel')-(b.c.plan==='cancel'))||(a.c.sort-b.c.sort));
+  return rows;
+}
+/* The next thing that changes for this purchase: the first date when another card becomes
+   the best one (`to`), or the best card's own rate changes (`own`). Dates after a card you
+   plan to cancel is gone are left to the cancel message. */
+function cxAhead(cat,rows){
+  const top=rows[0];if(!top)return null;
+  const f=top.c.plan==='cancel'?cxFee(top.c):null,stop=f&&f.actBy?cxIso(f.actBy):'9999-12-31';
+  const ds=[...new Set(rows.map(x=>x.r.next&&x.r.next.at).filter(Boolean))].filter(d=>d<stop).sort();
+  for(const d of ds){
+    const t2=cxRank(cat,d).filter(x=>x.ok)[0];
+    const own=top.r.next&&top.r.next.at===d?top.r.next:null;
+    if(t2&&t2.c.account!==top.c.account)return{d,to:t2,own};
+    if(own)return{d,to:null,own};
+  }
+  return null;
+}
+/* Every future date when one of the card's earn rates changes, with the rates from then on.
+   `was` is the rate the same purchases earned just before (a key with no entry yet earns the
+   base rate). */
+function cxChanges(c,at){
+  at=at||cxNow();
+  const e=c.earn||{},keys=Object.keys(e);
+  const ds=[...new Set(keys.flatMap(k=>cxArr(e[k]).flatMap(x=>[x.from,x.until])))].filter(d=>d&&d>at).sort();
+  const eff=(k,d)=>{const x=cxLive(e[k],d)||cxLive(e.base,d);return x?+x.r:null;};
+  const out=[];let prev=at;
+  ds.forEach(d=>{
+    const items=keys.map(k=>{const a=eff(k,prev),b=cxLive(e[k],d);return b&&a!==+b.r?{k,r:+b.r,was:a}:null;}).filter(Boolean);
+    if(items.length)out.push({d,items:items.sort((a,b)=>(a.k==='base')-(b.k==='base'))});
+    prev=d;
+  });
+  return out;
+}
+const cxCatForKey=k=>cxCatOf(k==='fx'?'foreign':k==='base'?'other':k);
+function cxHow(x){
+  const r=x.r,e=r.ent;
+  let s=r.pts?`${+e.r} pts/$ × ${r.cpp}¢ = ${cxPct(r.gross)}`:`${cxPct(+e.r)} ${r.p.key==='cash'?'cash back':cxEsc(r.p.name)}`;
+  if(r.fx)s+=` − ${cxPct(r.fx)} FX fee`;
+  return s;
+}
+
+/* ── fees & cancel timing ──
+   A first-year-free card's 2nd-year fee posts around its first anniversary. "Act by" is 14 days
+   before it when the open date is known, 30 days when it's estimated from the first purchase —
+   the fee can land on the statement that closes just after the anniversary. */
+function cxFee(c){
+  const opened=cxD(c.opened_on),last=cxD(c.last_fee_on);
+  let next=null;
+  if(+c.annual_fee>0&&!c.fee_waived)next=last?cxAddYears(last,1):opened?cxAddYears(opened,1):null;
+  const actBy=(c.plan==='cancel'&&next)?cxAddDays(next,c.opened_est?-30:-14):null;
+  return{opened,next,actBy,days:actBy?cxDays(actBy):null};
+}
+function cxFeeTxt(c){
+  if(!(+c.annual_fee))return'No annual fee';
+  if(c.fee_waived)return`${cxFeeAmt(c)}/yr — waived`;
+  return`${cxFeeAmt(c)}/yr`+(c.first_year_free?' · first year free':'');
+}
+const cxUrg=d=>d==null?'pill-a':d<=45?'pill-r':d<=120?'pill-a':'pill';
+function cxPlanPill(c,f){
+  f=f||cxFee(c);
+  if(c.plan==='cancel')return`<span class="pill ${cxUrg(f.days)}">${f.actBy?'Cancel by '+cxFmt(f.actBy):'Cancel'}</span>`;
+  if(c.plan==='check')return'<span class="pill pill-a">Check</span>';
+  if(c.plan==='closed')return'<span class="pill">Closed</span>';
+  return'<span class="pill pill-g">Keep</span>';
+}
+const cxRecOf=c=>CX.rec.filter(r=>r.account===c.account);
+function cxRecTxt(r){
+  const sym=r.currency==='HKD'?'HK$':r.currency==='USD'?'US$':'$';
+  return`${cxEsc(r.description)} ${sym}${(+r.amount_native).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2})}/${r.frequency==='Yearly'?'yr':'mo'}`;
+}
+
+/* ── load ── */
+async function loadCards(){
+  const box=document.getElementById('cxLoading');
+  box.style.display='block';box.textContent='Loading cards…';
+  document.getElementById('cxBody').style.display='none';
+  try{
+    const[c,p,r]=await Promise.all([
+      sb.from('credit_cards').select('*').order('sort'),
+      sb.from('card_programs').select('*'),
+      sb.from('recurrents').select('description,frequency,account,currency,amount_native'),
+    ]);
+    const bad=[['credit_cards',c],['card_programs',p],['recurrents',r]].find(([,x])=>x.error);
+    if(bad)throw new Error(bad[0]+': '+bad[1].error.message);
+    const cards=c.data||[],n={};
+    cards.filter(x=>x.plan!=='closed'&&x.holder).forEach(x=>{n[x.holder]=(n[x.holder]||0)+1;});
+    const holders=Object.keys(n).sort((a,b)=>n[b]-n[a]);
+    CX={cards,progs:Object.fromEntries((p.data||[]).map(x=>[x.key,x])),rec:r.data||[],holders,primary:holders[0]||null};
+    cxLoaded=true;
+    box.style.display='none';document.getElementById('cxBody').style.display='block';
+    renderCards();
+  }catch(e){
+    box.innerHTML='Couldn\'t load cards: '+cxEsc(e.message)+'<br><button class="linkbtn" onclick="loadCards()" style="margin-top:8px">Retry</button>';
+  }
+}
+function cxBindOnce(){
+  if(cxBindOnce.done)return;cxBindOnce.done=true;
+  document.querySelectorAll('#cxValSeg button').forEach(b=>b.addEventListener('click',()=>{cxVal=b.dataset.v;renderCards();}));
+  document.getElementById('cxWhoSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){cxWho=b.dataset.v;renderCards();}});
+  const a=document.getElementById('cxAmt');
+  a.addEventListener('input',()=>{const v=parseFloat(a.value);cxAmt=isFinite(v)&&v>=0?v:0;renderCxPick();});
+  /* Section jumps scroll instead of setting location.hash — the hash is where Supabase puts
+     the magic-link token, so the page shouldn't put anything else there. */
+  document.querySelectorAll('#cxNav [data-go]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}));
+  document.getElementById('cxAlerts').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:'smooth',block:'start'});}});
+}
+
+/* ── render ── */
+function renderCards(){
+  if(!cxLoaded)return;
+  renderCxAlerts();renderCxControls();renderCxPick();renderCxCheat();renderCxWallet();renderCxFees();renderCxPoints();
+  const v=CX.cards.map(c=>c.verified_on).filter(Boolean).sort().pop();
+  document.getElementById('cxFoot').textContent=`Card terms checked ${v?cxFmt(cxD(v),{month:'long',day:'numeric',year:'numeric'}):'—'} on issuer sites and review sites. Banks change rates and perks, so open a card's details for its sources. Spending caps are listed but not tracked against what you've already spent this year.`;
+}
+const cxRateTxt=(c,r)=>cxProg(c).unit==='pts'?`${+r} pts/$`:cxPct(+r);
+function renderCxAlerts(){
+  const out=[],now=cxNow();
+  CX.cards.forEach(c=>{
+    if(c.plan==='closed')return;
+    const f=cxFee(c);
+    if(c.plan==='cancel'){
+      if(f.days!=null&&f.days<=120){
+        const rec=cxRecOf(c);
+        const when=f.days<0?'overdue':f.days===0?'today':`${f.days} days left`;
+        out.push({lvl:f.days<=45?'r':'a',ord:f.days,html:`<span class="t">${cxEsc(c.short)}${cxHolder(c)} — cancel by ${cxFmt(f.actBy)}</span> (${when}). ${cxEsc(c.fee_note||'')}${rec.length?` Move ${rec.map(cxRecTxt).join(', ')} off it first.`:''} <a class="cx-a" data-go="cxFees">Checklist ›</a>`});
+      }
+    }else if(c.plan==='check'){
+      out.push({lvl:'a',ord:9999,html:`<span class="t">${cxEsc(c.short)}:</span> ${cxEsc(c.plan_note||'')}`});
+    }else if(f.next){
+      /* A card you keep: its fee is coming — the moment to decide whether it still earns it. */
+      const d=cxDays(f.next);
+      if(d>=0&&d<=45)out.push({lvl:'a',ord:d,html:`<span class="t">${cxEsc(c.short)}${cxHolder(c)} — ${cxEsc(cxFeeAmt(c))} fee posts ≈ ${cxFmt(f.next)}</span> (${d} days). ${cxEsc(c.plan_note||'')}`});
+    }
+    /* Earn rates about to drop, with the card to use instead. */
+    cxChanges(c,now).forEach(ch=>{
+      const d=cxDays(cxD(ch.d)),drops=ch.items.filter(i=>i.was!=null&&i.r<i.was);
+      if(d>45||!drops.length)return;
+      const txt=drops.map(i=>{
+        const cat=cxCatForKey(i.k),alt=cat?cxRank(cat,ch.d,'all').filter(x=>x.ok&&x.meets&&x.c.account!==c.account)[0]:null;
+        const mine=cat?cxRateAt(c,cat,ch.d):null;
+        const better=alt&&mine&&alt.r.net>mine.net;
+        return`${cxEsc(i.k==='base'?'everything else':cxLabel(i.k))} ${cxRateTxt(c,i.r)}${better?` → use ${cxEsc(alt.c.short)} (${cxPct(alt.r.net)})`:''}`;
+      }).join('; ');
+      out.push({lvl:'a',ord:d,html:`<span class="t">${cxEsc(c.short)}${cxHolder(c)} — lower rates from ${cxFmt(cxD(ch.d))}</span> (${d} days): ${txt}.`});
+    });
+  });
+  out.sort((a,b)=>((a.lvl==='r')?0:1)-((b.lvl==='r')?0:1)||a.ord-b.ord);
+  document.getElementById('cxAlerts').innerHTML=out.map(a=>`<div class="cx-alert ${a.lvl}">${a.html}</div>`).join('');
+  document.getElementById('cxAlertsWrap').style.display=out.length?'block':'none';
+}
+function renderCxControls(){
+  const el=document.getElementById('cxCats');
+  el.innerHTML=CX_GROUPS.map(g=>`<div class="cx-glbl">${g}</div><div class="cx-cats">${CX_CATS.filter(c=>c.g===g).map(c=>`<button class="cx-cat${c.k===cxCat?' on':''}" data-k="${c.k}">${c.i} ${cxEsc(c.l)}</button>`).join('')}</div>`).join('');
+  el.querySelectorAll('.cx-cat').forEach(b=>b.addEventListener('click',()=>{cxCat=b.dataset.k;renderCxControls();renderCxPick();}));
+  document.querySelectorAll('#cxValSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cxVal));
+  const who=document.getElementById('cxWhoSeg');
+  who.style.display=CX.holders.length>1?'':'none';
+  who.innerHTML=[['all',CX.holders.length===2?'Both of us':'Everyone'],...CX.holders.map(h=>[h,h])].map(([v,l])=>`<button data-v="${cxEsc(v)}"${v===cxWho?' class="on"':''}>${cxEsc(l)}</button>`).join('');
+}
+function renderCxPick(){
+  const cat=cxCatOf(cxCat)||CX_CATS[0],ccy=cat.ccy==='HKD'?'HKD':'CAD',amt=cxAmt;
+  document.getElementById('cxSym').textContent=ccy==='HKD'?'HK$':'$';
+  document.getElementById('cxHint').textContent=cat.hint||'';
+  const rows=cxRank(cat),ok=rows.filter(x=>x.ok),no=rows.filter(x=>!x.ok);
+  const win=document.getElementById('cxWin'),list=document.getElementById('cxList');
+  if(!ok.length){win.innerHTML='<div class="cx-win none">None of the cards in this view works here.</div>';list.innerHTML='';return;}
+  const top=ok[0];
+  const why=[cxHow(top)];
+  if(top.r.ent.cap)why.push('Cap: '+cxEsc(top.r.ent.cap));
+  else if(top.r.ent.note)why.push(cxEsc(top.r.ent.note));
+  if(cat.need&&top.meets)why.push(`Includes ${cxEsc(cxInsLong(cat.need).toLowerCase())} cover: ${cxEsc(top.c.insurance[cat.need])}`);
+  if(top.c.plan==='cancel'){
+    const f=cxFee(top.c),after=ok.find(x=>x.c.plan!=='cancel'&&x.meets);
+    why.push(`You plan to cancel it${f.actBy?' by '+cxFmt(f.actBy):''}${after?` — after that, ${cxEsc(after.c.short)} at ${cxPct(after.r.net)}`:''}`);
+  }
+  const tie=ok[1]&&ok[1].meets&&ok[1].r.net===top.r.net?ok[1]:null;
+  if(tie){
+    const ends=tie.hold<'9999'?tie.hold:null;
+    why.push(ends?`${cxEsc(tie.c.short)} pays the same until ${cxFmt(cxD(ends))}`:`Tied with ${cxEsc(tie.c.short)}${tie.r.key!=='base'&&tie.r.ent.note?'. '+cxEsc(tie.r.ent.note):''}`);
+  }
+  const nx=cxAhead(cat,ok);
+  if(nx)why.push(nx.to?`From ${cxFmt(cxD(nx.d))}: ${cxEsc(nx.to.c.short)} is better at ${cxPct(nx.to.r.net)}${nx.own?` (this card goes to ${cxPct(nx.own.net)})`:''}`
+    :`From ${cxFmt(cxD(nx.d))} this card pays ${cxPct(nx.own.net)}${nx.own.net<top.r.net?' — still the best here':''}`);
+  win.innerHTML=`<div class="cx-win"><div style="min-width:0"><div class="lbl">Use this card</div><div class="nm">${cxEsc(top.c.short)}${cxHolder(top.c)}</div><div class="why">${why.join('<br>')}</div></div><div class="rt"><div class="big">${cxPct(top.r.net)}</div><div class="amt">${cxMoney(amt*top.r.net/100,ccy)} back</div><div class="amt">on ${cxMoney(amt,ccy,amt%1?2:0)}</div></div></div>`;
+  const max=Math.max(...ok.map(x=>x.r.net),0.5);
+  list.innerHTML=`<div class="cx-k" style="margin:10px 0 2px">Every card — ${cxEsc(cat.l)} <span style="text-transform:none;letter-spacing:0;font-weight:500">· tap ⓘ for caps and conditions</span></div>`+
+    ok.map((x,i)=>cxRowHtml(x,cat,amt,ccy,max,i===0)).join('')+
+    (no.length?`<div class="cx-row off"><div class="nm"><div class="cx-sub">Not accepted here (${cxEsc([...new Set(no.map(x=>x.c.network))].join(' / '))}): ${no.map(x=>cxEsc(x.c.short)).join(', ')}</div></div></div>`:'');
+  list.querySelectorAll('.cx-row.tap').forEach(rw=>rw.addEventListener('click',()=>{const a=rw.dataset.acc;cxRowOpen.has(a)?cxRowOpen.delete(a):cxRowOpen.add(a);renderCxPick();}));
+}
+function cxRowHtml(x,cat,amt,ccy,max,first){
+  const r=x.r,c=x.c,ins=c.insurance||{};
+  const w=Math.max(0,Math.min(100,100*r.net/max));
+  const badges=(cat.show||[]).map(k=>ins[k]?`<span class="cx-b">✓ ${cxEsc(cxInsShort(k))}</span>`:(k===cat.need?`<span class="cx-b no">✗ no ${cxEsc(cxInsShort(k).toLowerCase())} cover</span>`:'')).join('');
+  const sub=[cxHow(x)],more=[];
+  if(r.ent.cap){sub.push('<span class="cx-cap">capped</span>');more.push('Cap: '+cxEsc(r.ent.cap));}
+  if(r.ent.note)more.push(cxEsc(r.ent.note));
+  if(r.next)sub.push(`<span class="cx-cap">${cxPct(r.next.net)} from ${cxFmt(cxD(r.next.at))}</span>`);
+  if(c.plan==='cancel'){const f=cxFee(c);sub.push(`<span class="cx-cap">cancelling ${f.actBy?cxFmt(f.actBy,{month:'short',year:'numeric'}):'soon'}</span>`);}
+  const open=cxRowOpen.has(c.account),col=r.net<0?'var(--red)':first?'var(--green)':'var(--blue)';
+  return`<div class="cx-row${more.length?' tap':''}" data-acc="${cxEsc(c.account)}"><div class="nm"><b>${cxEsc(c.short)}</b>${cxHolder(c)}<div class="cx-sub">${sub.join(' · ')}${more.length&&!open?' <span class="cx-i">ⓘ</span>':''}</div>${open&&more.length?`<div class="cx-more">${more.join('<br>')}</div>`:''}${badges?`<div class="cx-badges">${badges}</div>`:''}</div><div class="cx-bar"><i style="width:${w}%;background:${col}"></i></div><div class="cx-val"><b class="${r.net<0?'red':first?'green':''}">${cxPct(r.net)}</b><div>${cxMoney(amt*r.net/100,ccy)}</div></div></div>`;
+}
+function renderCxCheat(){
+  const rows=CX_CATS.map(cat=>{
+    const ok=cxRank(cat).filter(x=>x.ok&&x.meets);
+    if(!ok.length)return'';
+    const b=ok[0],keep=b.c.plan==='cancel'?ok.find(x=>x.c.plan!=='cancel'):null,alt=ok.find(x=>x!==b&&x!==keep);
+    const subs=[];
+    if(keep){if(keep.r.net>0)subs.push(`after you cancel it: ${cxEsc(keep.c.short)} ${cxPct(keep.r.net)}`);}
+    else{
+      const nx=cxAhead(cat,ok);
+      if(nx&&nx.to)subs.push(`from ${cxWhen(nx.d)}: ${cxEsc(nx.to.c.short)} ${cxPct(nx.to.r.net)}`);
+      else{
+        if(nx&&nx.own)subs.push(`${cxPct(nx.own.net)} from ${cxWhen(nx.d)}`);
+        /* A backup's own end date matters only if it's close. */
+        const soon=alt&&alt.hold<'9999'&&cxDays(cxD(alt.hold))<=60;
+        if(alt)subs.push(alt.r.net>0?`backup: ${cxEsc(alt.c.short)} ${cxPct(alt.r.net)}${soon?' until '+cxWhen(alt.hold):''}`:cat.ccy==='CAD'?'no other card pays more than 0% here':'every other card pays nothing or loses money to FX fees');
+      }
+    }
+    const sub=subs.join(' · ');
+    return`<tr data-k="${cat.k}"><td>${cat.i} ${cxEsc(cat.l)}</td><td><b>${cxEsc(b.c.short)}</b>${cxHolder(b.c)}<div class="cx-sub">${sub}</div></td><td class="r"><b class="${b.r.net>0?'green':'red'}">${cxPct(b.r.net)}</b></td></tr>`;
+  }).join('');
+  const t=document.getElementById('cxCheatTbl');
+  t.innerHTML='<tr><th>Purchase</th><th>Best card</th><th class="r">Back</th></tr>'+rows;
+  t.querySelectorAll('tr[data-k]').forEach(tr=>tr.addEventListener('click',()=>{cxCat=tr.dataset.k;renderCxControls();renderCxPick();document.getElementById('cxPick').scrollIntoView({behavior:'smooth',block:'start'});}));
+}
+function renderCxWallet(){
+  const cards=CX.cards.filter(c=>c.plan!=='closed'&&(cxWho==='all'||c.holder===cxWho));
+  const el=document.getElementById('cxTiles');
+  el.innerHTML=cards.map(cxTile).join('');
+  el.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.open;cxOpen.has(a)?cxOpen.delete(a):cxOpen.add(a);renderCxWallet();}));
+  const closed=CX.cards.filter(c=>c.plan==='closed');
+  document.getElementById('cxClosed').textContent=closed.length?'Closed, but still listed in your ledger: '+closed.map(c=>c.short).join(', ')+'.':'';
+}
+function cxTile(c){
+  const p=cxProg(c),f=cxFee(c),e=c.earn||{},ins=c.insurance||{},now=cxNow();
+  const pts=p.unit==='pts',cpp=cxCpp(p),b0=cxLive(e.base,now),base=b0?+b0.r:null;
+  const fmtR=r=>pts?`${+r}× <span style="font-weight:500">(${cxPct(r*cpp)})</span>`:cxPct(+r);
+  const live=Object.keys(e).filter(k=>k!=='base').map(k=>[k,cxLive(e[k],now)]).filter(([,x])=>x&&base!=null);
+  const chips=live.filter(([,x])=>+x.r>base).sort((a,b)=>b[1].r-a[1].r).map(([k,x])=>`<span class="cx-chip">${fmtR(x.r)} ${cxEsc(cxLabel(k))}</span>`);
+  const low=live.filter(([,x])=>+x.r<base).map(([k,x])=>`<span class="cx-chip low">${fmtR(x.r)} ${cxEsc(cxLabel(k))}</span>`);
+  if(base!=null)chips.push(`<span class="cx-chip base">${fmtR(base)} ${chips.length||low.length?'everything else':'on everything'}</span>`);
+  chips.push(...low);
+  const chg=cxChanges(c,now).slice(0,2).map(ch=>`<b>${cxFmt(cxD(ch.d))}:</b> ${ch.items.map(i=>`${cxEsc(i.k==='base'?'everything else':cxLabel(i.k))} ${fmtR(i.r)}`).join(', ')}`);
+  const have=CX_INS.filter(([k])=>ins[k]);
+  const rec=cxRecOf(c),open=cxOpen.has(c.account);
+  const feeLine=`<b>${cxEsc(cxFeeTxt(c))}</b>`+(f.next&&c.plan!=='cancel'?` · next fee ≈ ${cxFmt(f.next,{month:'short',year:'numeric'})}`:'');
+  return`<div class="card cx-tile" style="border-top-color:${cxEsc(c.color||'#1F3B5C')}">
+    <div class="cx-th"><div><div class="n">${cxEsc(c.short)}${cxHolder(c)}</div><div class="m">${cxEsc(c.name)} · ${cxEsc(c.network)} · ${cxEsc(c.currency)}</div></div>${cxPlanPill(c,f)}</div>
+    <div class="cx-fee">${feeLine}</div>
+    ${c.plan_note?`<div class="cx-sub" style="margin-top:-2px">${cxEsc(c.plan_note)}</div>`:''}
+    ${chips.length?`<div class="cx-chips">${chips.join('')}</div>`:''}
+    ${chg.length?`<div class="cx-sub cx-chg">Rates change — ${chg.join(' · ')}</div>`:''}
+    ${pts?`<div class="cx-sub">${cxEsc(p.name)}: 1 point ≈ ${cpp}¢ — ${cxEsc(cxVal==='max'?p.max_how:p.easy_how)}</div>`:''}
+    ${(c.perks||[]).length?`<ul class="cx-ul">${c.perks.map(x=>`<li>${cxEsc(x)}</li>`).join('')}</ul>`:''}
+    <div class="cx-badges">${have.length?have.map(([k])=>`<span class="cx-b">✓ ${cxEsc(cxInsShort(k))}</span>`).join(''):'<span class="cx-b no">No insurance</span>'}</div>
+    ${rec.length?`<div class="cx-sub"><b>Charged here every month/year:</b> ${rec.map(cxRecTxt).join(' · ')}</div>`:''}
+    <div><button class="linkbtn" data-open="${cxEsc(c.account)}">${open?'Hide details ▴':'Earn rates, insurance limits & sources ▾'}</button></div>
+    ${open?cxDetails(c):''}
+  </div>`;
+}
+function cxDetails(c){
+  const e=c.earn||{},ins=c.insurance||{},p=cxProg(c),pts=p.unit==='pts';
+  const now=cxNow(),rk=v=>{const x=cxLive(v,now)||cxArr(v)[0]||{};return +x.r||0;};
+  const earn=Object.keys(e).sort((a,b)=>((a==='base')-(b==='base'))||(rk(e[b])-rk(e[a]))).map(k=>{
+    const arr=cxArr(e[k]);
+    return arr.map((v,i)=>{
+      const from=v.from||(i>0?arr[i-1].until:null);
+      const when=from&&v.until?`${cxFmt(cxD(from))} – ${cxFmt(cxD(v.until))}`:v.until?`Until ${cxFmt(cxD(v.until))}`:from?`From ${cxFmt(cxD(from))}`:'';
+      return`<tr><td>${i?'':cxEsc(cxLabel(k))}</td><td class="r" style="white-space:nowrap"><b>${pts?(+v.r)+' pts/$':cxPct(+v.r)}</b></td><td class="mut">${cxEsc([when,v.cap,v.note].filter(Boolean).join(' · '))}</td></tr>`;
+    }).join('');
+  }).join('');
+  const insr=CX_INS.filter(([k])=>ins[k]).map(([k,l])=>`<tr><td>${l}</td><td colspan="2">${cxEsc(ins[k])}</td></tr>`).join('');
+  const notes=[c.fee_note,c.opened_note,...(c.notes||[])].filter(Boolean);
+  const src=(c.sources||[]).map(s=>`<a href="${cxEsc(s.u)}" target="_blank" rel="noopener">${cxEsc(s.t)}</a>`).join(' · ');
+  return`<div class="cx-det">
+    ${earn?`<div class="cx-k">Earn rates</div><table>${earn}</table>`:''}
+    <div class="cx-k" style="margin-top:8px">Insurance</div>${insr?`<table>${insr}</table>`:'<div class="mut">None included.</div>'}
+    ${notes.length?`<div class="cx-k" style="margin-top:8px">Notes</div><ul class="cx-ul">${notes.map(n=>`<li>${cxEsc(n)}</li>`).join('')}</ul>`:''}
+    ${src?`<div class="cx-sub" style="margin-top:8px">Sources, checked ${cxFmt(cxD(c.verified_on))}: ${src}</div>`:''}
+  </div>`;
+}
+function renderCxFees(){
+  const list=CX.cards.filter(c=>c.plan!=='closed'&&(cxWho==='all'||c.holder===cxWho));
+  const rank=c=>c.plan==='cancel'?0:c.plan==='check'?1:2;
+  const feeCards=list.filter(c=>+c.annual_fee>0||c.plan!=='keep').sort((a,b)=>(rank(a)-rank(b))||((cxFee(a).actBy||0)-(cxFee(b).actBy||0))||(a.sort-b.sort));
+  const rows=feeCards.map(c=>{
+    const f=cxFee(c);
+    const next=c.fee_waived?'Waived':f.next?((c.opened_est&&!c.last_fee_on)?'≈ ':'')+cxFmt(f.next,{month:'short',year:'numeric'}):'<span class="mut">—</span>';
+    let act;
+    if(c.plan==='cancel')act=f.actBy?`<b>Cancel by ${cxFmt(f.actBy)}</b><div style="margin-top:3px"><span class="pill ${cxUrg(f.days)}">${f.days<0?'overdue':f.days+' days left'}</span></div>`:'<span class="pill pill-a">Cancel — set a date</span>';
+    else if(c.plan==='check')act='<span class="pill pill-a">Check</span>';
+    else act='<span class="pill pill-g">Keep</span>';
+    const opened=c.opened_on?` · opened ${c.opened_est?'≈ ':''}${cxFmt(cxD(c.opened_on),{month:'short',year:'numeric'})}`:'';
+    return`<tr><td><b>${cxEsc(c.short)}</b>${cxHolder(c)}<div class="cx-sub">${cxEsc(cxFeeTxt(c))}${opened}</div></td><td>${next}</td><td class="r">${act}</td></tr>`;
+  }).join('');
+  const nofee=list.filter(c=>!(+c.annual_fee)&&c.plan==='keep');
+  document.getElementById('cxFeeTbl').innerHTML='<tr><th>Card</th><th>Next fee</th><th class="r">Plan</th></tr>'+rows+
+    (nofee.length?`<tr><td colspan="3" class="mut" style="font-size:12px">No annual fee: ${nofee.map(c=>cxEsc(c.short)).join(', ')}.</td></tr>`:'');
+  const before=list.filter(c=>c.plan==='cancel').map(c=>{
+    const f=cxFee(c),rec=cxRecOf(c);
+    return`<div class="cx-before"><div class="cx-k">Before you cancel ${cxEsc(c.short)}${f.actBy?' — by '+cxFmt(f.actBy):''}</div><ul class="cx-ul">${(c.before_cancel||[]).map(x=>`<li>${cxEsc(x)}</li>`).join('')}</ul><div class="cx-sub" style="margin-top:6px">${rec.length?'<b>Recurring charges on this card:</b> '+rec.map(cxRecTxt).join(' · '):'No recurring charges are set to this card in your ledger.'}</div>${c.opened_est?'<div class="cx-sub">The open date is estimated from the first purchase. Your first statement shows the real one — tell Claude and the dates here will update.</div>':''}</div>`;
+  }).join('');
+  const checks=list.filter(c=>c.plan==='check').map(c=>`<div class="cx-before"><div class="cx-k">To check: ${cxEsc(c.short)}</div><div>${cxEsc(c.plan_note||'')}</div>${c.fee_note?`<div class="cx-sub">${cxEsc(c.fee_note)}</div>`:''}</div>`).join('');
+  document.getElementById('cxBefore').innerHTML=before+checks;
+}
+function renderCxPoints(){
+  const used={};
+  CX.cards.filter(c=>c.plan!=='closed'&&c.program).forEach(c=>{(used[c.program]=used[c.program]||[]).push(c.short);});
+  /* Points you'll lose soonest first (their card is being cancelled), then other points, then
+     %-back programs; plain cash back last. */
+  const soon=k=>CX.cards.filter(c=>c.program===k&&c.plan==='cancel').map(c=>{const f=cxFee(c);return f.actBy?cxIso(f.actBy):'9999';}).sort()[0]||'9999';
+  const key=p=>[p.key==='cash'?1:0,soon(p.key),p.unit==='pts'?0:1,p.name];
+  const cmp=(a,b)=>{const x=key(a),y=key(b);for(let i=0;i<x.length;i++){if(x[i]<y[i])return -1;if(x[i]>y[i])return 1;}return 0;};
+  const progs=Object.keys(used).map(k=>CX.progs[k]).filter(Boolean).sort(cmp);
+  document.getElementById('cxPts').innerHTML=progs.map(p=>{
+    if(p.key==='cash')return`<div class="cx-prog"><div class="ph"><div><b>Cash back</b><div class="cx-sub">${cxEsc(used.cash.join(', '))}</div></div><div class="pv"><b>1:1</b></div></div><div class="cx-sub">No conversion — the % is what you get.</div></div>`;
+    const val=p.unit==='pts'?`<b>${+p.easy_cpp}¢</b> simple<br><b>${+p.max_cpp}¢</b> best`:'<b>1:1</b>';
+    return`<div class="cx-prog"><div class="ph"><div><b>${cxEsc(p.name)}</b><div class="cx-sub">${cxEsc(used[p.key].join(', '))}</div></div><div class="pv">${val}</div></div><ul class="cx-ul" style="margin-top:6px">${(p.redemptions||[]).map(r=>`<li>${cxEsc(r.how)}: <b>${cxEsc(r.val)}</b></li>`).join('')}</ul>${p.notes?`<div class="cx-sub">${cxEsc(p.notes)}</div>`:''}</div>`;
+  }).join('');
+  document.getElementById('cxPtsNote').textContent='“Simple” is the easy redemption most people use; “best” is a good travel redemption. The picker above uses whichever you choose. Example: 6 points per $1 × 0.5¢ a point = 3% back.';
+}
+
 /* ══════════════════════ Tabs ══════════════════════ */
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');
@@ -997,6 +1575,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   document.getElementById('tab-'+t).classList.add('active');
   if(t==='port'){portInit=true;renderPortfolio();}
   if(t==='wealth'){wealthInit=true;renderWealth();}
+  if(t==='cards'){if(!cardsInit){cardsInit=true;cxBindOnce();loadCards();}else renderCards();}
 }));
 </script>
 </body></html>
