@@ -796,16 +796,23 @@ function renderCFChart(){
 }
 
 /* ── Tab 1: drill-down ── */
+/* The ledger runs on across years, so every period is tied to its own year: YTD = the latest year
+   only, a quarter = that year's quarter, 'Y2026' = a whole earlier year. (Before 2026-12-22, YTD
+   meant every month on file and a quarter matched the same months of every year.) */
 function periodMonths(){
   const all=D.nw.map(r=>r.month);
   if(!period)return all.slice(-1);
-  if(period==='YTD')return all;
-  if(period.includes('-Q')){const qn=+period.split('-Q')[1];const qms={1:[1,2,3],2:[4,5,6],3:[7,8,9],4:[10,11,12]}[qn];return all.filter(m=>qms.includes(new Date(m+'T12:00:00').getMonth()+1));}
+  if(period==='YTD'){const y=curMonthStr().slice(0,4);return all.filter(m=>m.startsWith(y));}
+  if(period[0]==='Y')return all.filter(m=>m.startsWith(period.slice(1)));
+  if(period.includes('-Q')){const[y,qn]=period.split('-Q');return all.filter(m=>m.startsWith(y)&&Math.ceil(+m.slice(5,7)/3)===+qn);}
   return[period];
 }
+/* Month-button label; adds the year once the data covers more than one ("Jan '27"). */
+function moBtnLabel(m,all){return new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short'})+(new Set(all.map(x=>x.slice(0,4))).size>1?" '"+m.slice(2,4):'');}
 function periodLabel(){
   if(!period)return'';
   if(period==='YTD')return'Year to Date';
+  if(period[0]==='Y')return'Full Year '+period.slice(1);
   if(period.includes('-Q'))return period.replace('-',' ');
   return new Date(period+'T12:00:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
 }
@@ -813,8 +820,9 @@ function renderPeriodBtns(){
   const all=D.nw.map(r=>r.month);
   const qSet=new Set();all.forEach(m=>{const dt=new Date(m+'T12:00:00');qSet.add(`${dt.getFullYear()}-Q${Math.ceil((dt.getMonth()+1)/3)}`);});
   let h='';
-  all.forEach(m=>{const l=new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short'});h+=`<button class="pbtn${period===m?' active':''}" data-p="${m}">${l}</button>`;});
+  all.forEach(m=>{h+=`<button class="pbtn${period===m?' active':''}" data-p="${m}">${moBtnLabel(m,all)}</button>`;});
   [...qSet].forEach(qk=>{h+=`<button class="pbtn qbtn${period===qk?' active':''}" data-p="${qk}">${qk.replace('-',' ')}</button>`;});
+  [...new Set(all.map(m=>m.slice(0,4)))].slice(0,-1).forEach(y=>{h+=`<button class="pbtn qbtn${period==='Y'+y?' active':''}" data-p="Y${y}">${y}</button>`;});
   h+=`<button class="pbtn qbtn${period==='YTD'?' active':''}" data-p="YTD">YTD</button>`;
   const el=document.getElementById('periodBtns');el.innerHTML=h;
   el.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{
@@ -885,7 +893,7 @@ function renderCatCompare(){
   if(!cmpMonths.size)months.forEach(m=>cmpMonths.add(m));
 
   const mb=document.getElementById('cmpMonthBtns');
-  mb.innerHTML=months.map(m=>`<button class="pbtn${cmpMonths.has(m)?' active':''}" data-m="${m}">${new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short'})}</button>`).join('');
+  mb.innerHTML=months.map(m=>`<button class="pbtn${cmpMonths.has(m)?' active':''}" data-m="${m}">${moBtnLabel(m,months)}</button>`).join('');
   mb.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m;if(cmpMonths.has(m))cmpMonths.delete(m);else cmpMonths.add(m);if(!cmpMonths.size)cmpMonths.add(m);renderCatCompare();}));
 
   const chip=k=>`<button class="pbtn${cmpCats.has(k)?' active':''}" data-k="${encodeURIComponent(k)}">${k.slice(2)}</button>`;
