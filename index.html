@@ -82,6 +82,16 @@ tr:last-child td{border-bottom:none}
 .dot{width:9px;height:9px;border-radius:2px;display:inline-block}
 .adhoc-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
 .adhoc-row .blab{width:170px}
+@media(max-width:600px){
+  .brow,.adhoc-row{gap:7px}
+  .blab,.adhoc-row .blab{width:104px;font-size:11.5px}
+  .btrack{min-width:36px}
+  .bvals{width:96px;font-size:11px}
+  .brem{width:56px;font-size:10.5px}
+  .adhoc-row .bvals{width:52px}
+}
+/* year row above the month buttons */
+.yrs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px}
 /* upcoming / bills */
 .bill-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;gap:8px}
 .bill-row:last-child{border-bottom:none}
@@ -302,7 +312,7 @@ table.cx-cheat td{vertical-align:top}
 
       <div class="sec">
         <h2>Holdings Detail</h2>
-        <div class="card"><table class="sortable" id="hldTbl"></table></div>
+        <div class="card" style="overflow-x:auto"><table class="sortable" id="hldTbl"></table></div>
       </div>
     </div>
 
@@ -317,7 +327,7 @@ table.cx-cheat td{vertical-align:top}
 
       <div class="sec"><h2>Asset Class — value by month</h2><div class="card" style="overflow-x:auto"><table id="wacTbl"></table></div></div>
 
-      <div class="sec"><h2>Month-over-Month</h2><div class="card"><table id="wmomTbl"></table></div></div>
+      <div class="sec"><h2>Month-over-Month</h2><div class="card" style="overflow-x:auto"><table id="wmomTbl"></table></div></div>
     </div>
 
     <!-- ════════ TAB 4: CARDS ════════ -->
@@ -435,7 +445,7 @@ function showDashboard(session){
 /* ══════════════════════ Config / helpers ══════════════════════ */
 const PAL=['#2E75B6','#34a865','#e0b000','#e07a6a','#8b6fc6','#e08a2e','#3bb3c4','#9aa7bd','#d05a78','#5c8a3c','#c47a2a','#6a8ec4'];
 /* Categories whose Grand Category is treated as lumpy / one-off (no monthly forecast) */
-const ADHOC_GRAND=new Set(['Ad-hoc Expenses','Shopping']);
+const ADHOC_GRAND=new Set(['Planned','One-offs','Ad-hoc Expenses','Shopping']);
 const cad=n=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0}).format(n||0);
 const mlbl=m=>new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short',year:'2-digit'});
 const fmtd=dt=>dt.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
@@ -443,7 +453,9 @@ Chart.defaults.color='#5b6b86';Chart.defaults.borderColor='#e3e8f0';Chart.defaul
 
 let charts={};
 let D={accounts:[],nw:[],cf:[],cbc:[],rec:[],arap:[],holdings:[],wsnap:[],wcomp:[],icbc:[],asOf:null};
-let period=localStorage.getItem('fp')||null;
+/* Only "year to date" is remembered between visits. A remembered month or quarter would keep opening
+   after it is over: December 2026 would still be on screen in February. */
+let period=localStorage.getItem('fp')==='YTD'?'YTD':null;
 let portInit=false, wealthInit=false, drillOpen=false, drillSort={key:'amount',dir:-1}, hldSort={key:'market_value_cad',dir:-1};
 let compMode='stacked', cmpCats=null, cmpMonths=null;
 /* Which month the "This Month" forecast panel is showing. null = follow the live month.
@@ -665,15 +677,16 @@ function renderFcastMonthBtns(){
   if(months.length<2){el.style.display='none';return;}
   el.style.display='';
   const cur=curMonthStr();
-  const multiYear=new Set(months.map(m=>m.slice(0,4))).size>1;
-  const sel=fcastMonth||cur;
-  el.innerHTML=months.map(m=>{
+  const sel=fcastMonth||cur,years=yearsOf(months),yr=sel.slice(0,4);
+  el.innerHTML=(years.length>1?yearRow(years.map(y=>[y,y,y===yr])):'')+months.filter(m=>m.startsWith(yr)).map(m=>{
     const d=new Date(m+'T12:00:00');
-    const lbl=d.toLocaleDateString('en-CA',{month:'short'})+(multiYear?" '"+m.slice(2,4):'');
+    const lbl=d.toLocaleDateString('en-CA',{month:'short'});
     return `<button class="pbtn${m===cur?' qbtn':''}${m===sel?' active':''}" data-m="${m}" title="${d.toLocaleDateString('en-CA',{month:'long',year:'numeric'})}${m===cur?' (current month)':''}">${lbl}</button>`;
   }).join('');
   el.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{
-    fcastMonth=(b.dataset.m===cur)?null:b.dataset.m;
+    /* A year button opens that year's latest month. */
+    const m=b.dataset.m||months.filter(x=>x.startsWith(b.dataset.y)).pop();
+    fcastMonth=(m===cur)?null:m;
     renderForecast();
   }));
 }
@@ -691,7 +704,7 @@ function renderForecast(){
 
   document.getElementById('fcastKPIs').innerHTML=`
     <div class="fkpi"><div class="fl">Expected (regular)</div><div class="fv navy">${cad(f.regExp)}</div><div class="fsub">fixed bills + habitual spend</div></div>
-    <div class="fkpi"><div class="fl">${past?'Spent':'Spent so far'}</div><div class="fv ink">${cad(f.spentTotal)}</div><div class="fsub">${cad(f.regHap)} regular · ${cad(f.adhocHap)} one-off</div></div>
+    <div class="fkpi"><div class="fl">${past?'Spent':'Spent so far'}</div><div class="fv ink">${cad(f.spentTotal)}</div><div class="fsub">${cad(f.regHap)} regular · ${cad(f.adhocHap)} planned/one-off</div></div>
     <div class="fkpi"><div class="fl">${past?'Came in under':'Likely still to spend'}</div><div class="fv ${f.remaining>50?'amber':'green'}">${cad(f.remaining)}</div><div class="fsub">${past?'regular items that ran light':'remaining on regular items'}</div></div>
     <div class="fkpi"><div class="fl">${past?'Actual month-end':'Projected month-end'}</div><div class="fv navy">${cad(f.projSpend)}</div><div class="fsub">${past?'total spend that month':'spend at this rate'}</div></div>`;
 
@@ -704,7 +717,7 @@ function renderForecast(){
   let html='';
   html+=barGroup('Fixed bills',f.fixed,mm,false);
   html+=barGroup('Variable spending',f.variable,mm,!past);
-  if(f.adhoc.length)html+=adhocGroup(past?'Ad-hoc / one-off that month':'Ad-hoc / one-off this month',f.adhoc);
+  if(f.adhoc.length)html+=adhocGroup(past?'Planned and one-off that month':'Planned and one-off this month',f.adhoc);
   document.getElementById('fcastBars').innerHTML=html;
 }
 function barGroup(title,rows,mm,pace){
@@ -743,7 +756,7 @@ function adhocGroup(title,rows){
       <div class="blab" title="${r.cat}">${r.cat}</div>
       <div class="btrack"><div class="bfill" style="width:${(r.hap/max)*100}%;background:#8b6fc6;opacity:.8"></div></div>
       <div class="bvals"><span class="bv1" style="color:#6a4fb0">${cad(r.hap)}</span></div>
-      <div class="brem"><span class="pill">one-off</span></div>
+      <div class="brem"><span class="pill">${gcOf(r.cat)==='Planned'?'planned':'one-off'}</span></div>
     </div>`;
   });
   return h;
@@ -816,19 +829,25 @@ function periodLabel(){
   if(period.includes('-Q'))return period.replace('-',' ');
   return new Date(period+'T12:00:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
 }
+/* Years on file, newest first, and the row of year buttons shown above the months once there are two. */
+function yearsOf(months){return [...new Set(months.map(m=>m.slice(0,4)))].sort().reverse();}
+function yearRow(btns){return '<div class="yrs">'+btns.map(([k,l,on])=>`<button class="pbtn qbtn${on?' active':''}" data-y="${k}">${l}</button>`).join('')+'</div>';}
+/* Which year the drill-down buttons are showing. */
+function periodYear(){return !period||period==='YTD'?curMonthStr().slice(0,4):period.replace('Y','').slice(0,4);}
+/* One year on screen at a time: its months, its quarters, then the whole year. */
 function renderPeriodBtns(){
-  const all=D.nw.map(r=>r.month);
-  const qSet=new Set();all.forEach(m=>{const dt=new Date(m+'T12:00:00');qSet.add(`${dt.getFullYear()}-Q${Math.ceil((dt.getMonth()+1)/3)}`);});
-  let h='';
-  all.forEach(m=>{h+=`<button class="pbtn${period===m?' active':''}" data-p="${m}">${moBtnLabel(m,all)}</button>`;});
-  [...qSet].forEach(qk=>{h+=`<button class="pbtn qbtn${period===qk?' active':''}" data-p="${qk}">${qk.replace('-',' ')}</button>`;});
-  [...new Set(all.map(m=>m.slice(0,4)))].slice(0,-1).forEach(y=>{h+=`<button class="pbtn qbtn${period==='Y'+y?' active':''}" data-p="Y${y}">${y}</button>`;});
-  h+=`<button class="pbtn qbtn${period==='YTD'?' active':''}" data-p="YTD">YTD</button>`;
+  const all=D.nw.map(r=>r.month),years=yearsOf(all),yr=periodYear(),mine=all.filter(m=>m.startsWith(yr));
+  const whole=yr===years[0]?'YTD':'Y'+yr;
+  const btn=(k,l,q)=>`<button class="pbtn${q?' qbtn':''}${period===k?' active':''}" data-p="${k}">${l}</button>`;
+  let h=years.length>1?yearRow(years.map(y=>[y,y,y===yr])):'';
+  mine.forEach(m=>{h+=btn(m,new Date(m+'T12:00:00').toLocaleDateString('en-CA',{month:'short'}),false);});
+  [...new Set(mine.map(m=>Math.ceil(+m.slice(5,7)/3)))].forEach(q=>{h+=btn(yr+'-Q'+q,'Q'+q,true);});
+  h+=btn(whole,whole==='YTD'?'YTD':'All '+yr,true);
   const el=document.getElementById('periodBtns');el.innerHTML=h;
   el.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{
-    period=b.dataset.p;localStorage.setItem('fp',period);
-    el.querySelectorAll('.pbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
-    renderDrillDown();
+    period=b.dataset.p||(b.dataset.y===years[0]?'YTD':'Y'+b.dataset.y);
+    localStorage.setItem('fp',period);
+    renderPeriodBtns();renderDrillDown();
   }));
 }
 function drillCats(){
@@ -886,15 +905,18 @@ function renderCatCompare(){
   const incKeys=cmpRank(D.icbc).map(c=>'i|'+c);
   const allKeys=[...expKeys,...incKeys];
   if(!months.length){document.getElementById('cmpChart').parentElement.parentElement.style.display='none';return;}
-  if(cmpMonths===null)cmpMonths=new Set(months);
+  if(cmpMonths===null)cmpMonths=new Set(months.slice(-12));   /* the latest 12, whichever years they fall in */
   if(cmpCats===null)cmpCats=new Set(expKeys.slice(0,3));
   [...cmpMonths].forEach(m=>{if(!months.includes(m))cmpMonths.delete(m);});
   [...cmpCats].forEach(k=>{if(!allKeys.includes(k))cmpCats.delete(k);});
   if(!cmpMonths.size)months.forEach(m=>cmpMonths.add(m));
 
   const mb=document.getElementById('cmpMonthBtns');
-  mb.innerHTML=months.map(m=>`<button class="pbtn${cmpMonths.has(m)?' active':''}" data-m="${m}">${moBtnLabel(m,months)}</button>`).join('');
-  mb.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m;if(cmpMonths.has(m))cmpMonths.delete(m);else cmpMonths.add(m);if(!cmpMonths.size)cmpMonths.add(m);renderCatCompare();}));
+  const same=a=>a.length===cmpMonths.size&&a.every(m=>cmpMonths.has(m));
+  const sets={};
+  if(months.length>12){sets['Last 12 months']=months.slice(-12);yearsOf(months).forEach(y=>{sets[y]=months.filter(m=>m.startsWith(y));});sets['All']=months;}
+  mb.innerHTML=(months.length>12?yearRow(Object.keys(sets).map(k=>[k,k,same(sets[k])])):'')+months.map(m=>`<button class="pbtn${cmpMonths.has(m)?' active':''}" data-m="${m}">${moBtnLabel(m,months)}</button>`).join('');
+  mb.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m;if(!m){cmpMonths=new Set(sets[b.dataset.y]);renderCatCompare();return;}if(cmpMonths.has(m))cmpMonths.delete(m);else cmpMonths.add(m);if(!cmpMonths.size)cmpMonths.add(m);renderCatCompare();}));
 
   const chip=k=>`<button class="pbtn${cmpCats.has(k)?' active':''}" data-k="${encodeURIComponent(k)}">${k.slice(2)}</button>`;
   const hdr=t=>`<div style="flex-basis:100%;font-size:9.5px;font-weight:700;color:var(--mut);margin-top:2px">${t}</div>`;
@@ -937,10 +959,12 @@ function renderCatCompare(){
 function renderUpcoming(){
   const today=new Date();today.setHours(12,0,0,0);const in30=new Date(today);in30.setDate(in30.getDate()+30);
   const bills=[];
+  /* Months are 0-based and may run past 11. The day is capped, so the 31st is Feb 28, not Mar 3. */
+  const on=(y,m,day)=>new Date(y,m,Math.min(day,new Date(y,m+1,0).getDate()),12);
   D.rec.forEach(r=>{
     let due;
-    if(r.frequency==='Monthly'){const d1=new Date(today.getFullYear(),today.getMonth(),+r.day_of_month,12);due=d1>=today?d1:new Date(today.getFullYear(),today.getMonth()+1,+r.day_of_month,12);}
-    else if(r.frequency==='Yearly'&&r.month_of_year){const d1=new Date(today.getFullYear(),+r.month_of_year-1,+r.day_of_month,12);due=d1>=today?d1:new Date(today.getFullYear()+1,+r.month_of_year-1,+r.day_of_month,12);}
+    if(r.frequency==='Monthly'){const d1=on(today.getFullYear(),today.getMonth(),+r.day_of_month);due=d1>=today?d1:on(today.getFullYear(),today.getMonth()+1,+r.day_of_month);}
+    else if(r.frequency==='Yearly'&&r.month_of_year){const d1=on(today.getFullYear(),+r.month_of_year-1,+r.day_of_month);due=d1>=today?d1:on(today.getFullYear()+1,+r.month_of_year-1,+r.day_of_month);}
     if(due&&due<=in30)bills.push({due,desc:r.description,amt:+r.amount_cad,yearly:r.frequency==='Yearly'});
   });
   bills.sort((a,b)=>a.due-b.due);
